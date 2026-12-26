@@ -69,3 +69,11 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs cron-craft --wait 1
 ## 已知限制與下一步
 - **Beta 已知限制**：其餘 16 語系（除 `en` 與 `zh-TW`）的操作區文字目前以英文回退；轉正移除 `Beta` 標記前，需補齊完整 18 語系操作翻譯並通過 5 角色黑盒假人驗貨（Persona QA）。
 - **下一步**：由常駐窗口「GH 發布員」接手建立 GitHub Repo、推送 `main`、啟用 Pages、線上驗收並投遞 `directory-queue`。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-26T16:43:06.757Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/cron-craft（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/cron-craft/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs cron-craft --sync --queue` 投遞至 `webApps` 待合批收錄。
