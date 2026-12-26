@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Cron Craft — build, translate, and preview standard 5-field cron schedules across timezones offline.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Cron Craft">
+  <meta property="og:description" content="Build, translate, and preview standard 5-field cron schedules across timezones offline.">
+  <title>Cron Craft</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./cron.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand">
+        <strong id="appTitle">Cron Craft</strong>
+        <small id="version" dir="ltr">v001 · Beta by TaiOne</small>
+      </div>
+      <div class="header-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="hero" aria-labelledby="exprLabel">
+      <div class="hero-top">
+        <label id="exprLabel" for="cronInput" data-text="exprLabel">Cron expression (5 fields)</label>
+        <span id="cadenceBadge" class="cadence-badge" dir="ltr">—</span>
+      </div>
+
+      <div class="expr-row" dir="ltr">
+        <input id="cronInput" type="text" value="0 9 * * 1-5" inputmode="text" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-describedby="humanText statusBanner" aria-label="Cron expression">
+        <div class="expr-actions">
+          <button id="copyBtn" type="button" class="btn-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span data-text="copy">Copy</span>
+          </button>
+          <button id="shareBtn" type="button" class="btn-icon" aria-label="Share link">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="fieldTabs" class="field-strip" role="tablist" aria-label="Cron fields"></div>
+
+      <p id="humanText" class="human-text" aria-live="polite"></p>
+      <div id="statusBanner" class="status-banner" role="alert" hidden></div>
+
+      <div class="presets-row">
+        <div id="presets" class="presets" role="group" aria-label="Common schedules"></div>
+        <button id="resetBtn" type="button" class="btn-subtle" data-text="reset">Reset</button>
+      </div>
+    </section>
+
+    <div class="workspace">
+      <section class="card builder-card" aria-labelledby="builderTitle">
+        <div class="card-head">
+          <h2 id="builderTitle" data-text="builderTitle">Visual builder</h2>
+          <span id="activeFieldMeta" class="field-meta" dir="ltr"></span>
+        </div>
+
+        <div id="modePills" class="mode-pills" role="radiogroup" aria-label="Schedule mode"></div>
+
+        <div id="panelEvery" class="mode-panel">
+          <p id="everyHint" class="panel-hint"></p>
+        </div>
+
+        <div id="panelStep" class="mode-panel" hidden>
+          <div class="step-controls">
+            <div class="stepper-group">
+              <label for="stepValue" data-text="stepEvery">Every</label>
+              <div class="stepper" dir="ltr">
+                <button id="stepDec" type="button" aria-label="Decrease interval">−</button>
+                <input id="stepValue" type="number" min="1" max="59" value="5" inputmode="numeric">
+                <button id="stepInc" type="button" aria-label="Increase interval">+</button>
+              </div>
+              <span id="stepUnit" class="unit-label"></span>
+            </div>
+            <div class="stepper-group">
+              <label for="stepStart" data-text="stepStart">Starting at</label>
+              <select id="stepStart"></select>
+            </div>
+          </div>
+          <div id="stepPresets" class="chip-grid compact"></div>
+        </div>
+
+        <div id="panelRange" class="mode-panel" hidden>
+          <div class="range-controls">
+            <div class="field-select">
+              <label for="rangeFrom" data-text="rangeFrom">From</label>
+              <select id="rangeFrom"></select>
+            </div>
+            <span class="range-sep" aria-hidden="true">—</span>
+            <div class="field-select">
+              <label for="rangeTo" data-text="rangeTo">To</label>
+              <select id="rangeTo"></select>
+            </div>
+          </div>
+        </div>
+
+        <div id="panelSpecific" class="mode-panel" hidden>
+          <div class="specific-head">
+            <span id="specificHint" class="panel-hint"></span>
+            <button id="clearFieldBtn" type="button" class="btn-link" data-text="selectAll">Select all</button>
+          </div>
+          <div id="valueGrid" class="value-grid" role="group"></div>
+        </div>
+
+        <div id="panelCustom" class="mode-panel" hidden>
+          <p class="panel-hint" data-text="customHint"></p>
+          <button id="simplifyBtn" type="button" class="btn-secondary" data-text="switchToSpecific">Edit as value grid</button>
+        </div>
+      </section>
+
+      <section class="card runs-card" aria-labelledby="runsTitle">
+        <div class="card-head runs-head">
+          <h2 id="runsTitle" data-text="nextRunsTitle">Next 10 runs</h2>
+          <div class="runs-controls">
+            <select id="tzSelect" aria-label="Timezone"></select>
+            <button id="copyRunsBtn" type="button" class="btn-icon-sm" aria-label="Copy schedule">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </button>
+          </div>
+        </div>
+        <ol id="runsList" class="runs-list" aria-live="polite"></ol>
+        <p id="runsEmpty" class="runs-empty" hidden></p>
+        <p id="runsFoot" class="runs-foot" data-text="runsFoot"></p>
+      </section>
+    </div>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+    <p data-text="betaNote" class="beta-note"></p>
+    <p data-text="privacyNote"></p>
+    <p data-text="cronTips"></p>
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="cron-craft.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=cron-craft&amp;v=v001&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+</body>
+</html>
