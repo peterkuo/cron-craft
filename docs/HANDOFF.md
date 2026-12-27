@@ -77,3 +77,9 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs cron-craft --wait 1
 - **正式網址**：https://peterkuo.github.io/cron-craft/
 - **發布版號**：v001
 - **公關佇列**：已透過 `publish-app.mjs cron-craft --sync --queue` 投遞至 `webApps` 待合批收錄。
+
+## Wave 2 修繕紀錄（v002，2026-12-27）
+- 修復手機端 `#cronInput` 因 `flex: 1 1 14rem` 切換 `flex-direction: column` 異常撐高至 224px 問題（R152/R166）：於 `@media (max-width: 560px)` 重設為 `flex: 0 0 auto; flex-basis: auto; width: 100%; height: 54px; min-height: 54px;`。
+- 將 `#language` 語言選單移入「？」說明彈窗頂端（R100/R127），修正手機端頂列折行至單行。
+- 補齊 R105 `[hidden] { display: none !important; }`、`#toast:not(:popover-open) { display: none; }` 與 R110 `#moreApps` 回主頁連結＋18 語系 `viewMoreApps`（同步放行於 `tools/history.mjs` 與 `tools/verify.mjs`）。
+- 驗收：`tools/prepare-preview.mjs`（v002＋`offline.html`）、`tools/verify.mjs`（21/21 PASS）、`stability-lint.mjs cron-craft`（0 error / 0 warn）、`stability-smoke.mjs cron-craft`（8/8 gates PASS）。
