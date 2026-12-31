@@ -105,7 +105,8 @@ const messages = {
     "warnAliasExpanded": "Alias expanded: {v}",
     "betaNote": "Beta (v001): Full English and Traditional Chinese UI. Other languages currently fall back to English for cron labels while Help keeps all 18 languages.",
     "privacyNote": "100% local & private: expressions and timezones stay in your browser. Zero uploads, zero external CDNs.",
-    "cronTips": "Tip: Standard cron has 5 fields — minute (0–59), hour (0–23), day of month (1–31), month (1–12 or JAN–DEC), and weekday (0–6 or SUN–SAT, 7 = Sun)."
+    "cronTips": "Tip: Standard cron has 5 fields — minute (0–59), hour (0–23), day of month (1–31), month (1–12 or JAN–DEC), and weekday (0–6 or SUN–SAT, 7 = Sun).",
+    "shareApp": "Share this app"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -211,7 +212,8 @@ const messages = {
     "warnAliasExpanded": "已展開別名：{v}",
     "betaNote": "Beta（v001）：首版提供完整繁體中文與英文介面；其他語系操作區暫以英文回退，「？」說明保留 18 語系。",
     "privacyNote": "100% 本機離線運算：排程與時區設定只留在瀏覽器，零上傳、零外部 CDN。",
-    "cronTips": "小提醒：標準 Cron 共 5 欄 — 分（0–59）、時（0–23）、日（1–31）、月（1–12 或 JAN–DEC）、星期（0–6 或 SUN–SAT，7 代表週日）。"
+    "cronTips": "小提醒：標準 Cron 共 5 欄 — 分（0–59）、時（0–23）、日（1–31）、月（1–12 或 JAN–DEC）、星期（0–6 或 SUN–SAT，7 代表週日）。",
+    "shareApp": "分享這個 App"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -317,7 +319,8 @@ const messages = {
     "warnAliasExpanded": "Alias expanded: {v}",
     "betaNote": "Beta (v001): Full English and Traditional Chinese UI. Other languages currently fall back to English for cron labels while Help keeps all 18 languages.",
     "privacyNote": "100% local & private: expressions and timezones stay in your browser. Zero uploads, zero external CDNs.",
-    "cronTips": "Tip: Standard cron has 5 fields — minute (0–59), hour (0–23), day of month (1–31), month (1–12 or JAN–DEC), and weekday (0–6 or SUN–SAT, 7 = Sun)."
+    "cronTips": "Tip: Standard cron has 5 fields — minute (0–59), hour (0–23), day of month (1–31), month (1–12 or JAN–DEC), and weekday (0–6 or SUN–SAT, 7 = Sun).",
+    "shareApp": "分享这个 App"
   },
   "ja": {
     "name": "日本語",
@@ -423,7 +426,8 @@ const messages = {
     "warnAliasExpanded": "Alias expanded: {v}",
     "betaNote": "Beta (v001): Full English and Traditional Chinese UI. Other languages currently fall back to English for cron labels while Help keeps all 18 languages.",
     "privacyNote": "100% local & private: expressions and timezones stay in your browser. Zero uploads, zero external CDNs.",
-    "cronTips": "Tip: Standard cron has 5 fields — minute (0–59), hour (0–23), day of month (1–31), month (1–12 or JAN–DEC), and weekday (0–6 or SUN–SAT, 7 = Sun)."
+    "cronTips": "Tip: Standard cron has 5 fields — minute (0–59), hour (0–23), day of month (1–31), month (1–12 or JAN–DEC), and weekday (0–6 or SUN–SAT, 7 = Sun).",
+    "shareApp": "このアプリを共有"
   },
   "ko": {
     "name": "한국어",
@@ -529,7 +533,8 @@ const messages = {
     "warnAliasExpanded": "Alias expanded: {v}",
     "betaNote": "Beta (v001): Full English and Traditional Chinese UI. Other languages currently fall back to English for cron labels while Help keeps all 18 languages.",
     "privacyNote": "100% local & private: expressions and timezones stay in your browser. Zero uploads, zero external CDNs.",
-    "cronTips": "Tip: Standard cron has 5 fields — minute (0–59), hour (0–23), day of month (1–31), month (1–12 or JAN–DEC), and weekday (0–6 or SUN–SAT, 7 = Sun)."
+    "cronTips": "Tip: Standard cron has 5 fields — minute (0–59), hour (0–23), day of month (1–31), month (1–12 or JAN–DEC), and weekday (0–6 or SUN–SAT, 7 = Sun).",
+    "shareApp": "이 앱 공유하기"
   },
   "es": {
     "name": "Español",
@@ -635,7 +640,8 @@ const messages = {
     "warnAliasExpanded": "Alias expanded: {v}",
     "betaNote": "Beta (v001): Full English and Traditional Chinese UI. Other languages currently fall back to English for cron labels while Help keeps all 18 languages.",
     "privacyNote": "100% local & private: expressions and timezones stay in your browser. Zero uploads, zero external CDNs.",
-    "cronTips": "Tip: Standard cron has 5 fields — minute (0–59), hour (0–23), day of month (1–31), month (1–12 or JAN–DEC), and weekday (0–6 or SUN–SAT, 7 = Sun)."
+    "cronTips": "Tip: Standard cron has 5 fields — minute (0–59), hour (0–23), day of month (1–31), month (1–12 or JAN–DEC), and weekday (0–6 or SUN–SAT, 7 = Sun).",
+    "shareApp": "Compartir esta app"
   },
   "pt": {
     "name": "Português",
@@ -741,7 +747,8 @@ const messages = {
     "warnAliasExpanded": "Alias expanded: {v}",
     "betaNote": "Beta (v001): Full English and Traditional Chinese UI. Other languages currently fall back to English for cron labels while Help keeps all 18 languages.",
     "privacyNote": "100% local & private: expressions and timezones stay in your browser. Zero uploads, zero external CDNs.",
-    "cronTips": "Tip: Standard cron has 5 fields — minute (0–59), hour (0–23), day of month (1–31), month (1–12 or JAN–DEC), and weekday (0–6 or SUN–SAT, 7 = Sun)."
+    "cronTips": "Tip: Standard cron has 5 fields — minute (0–59), hour (0–23), day of month (1–31), month (1–12 or JAN–DEC), and weekday (0–6 or SUN–SAT, 7 = Sun).",
+    "shareApp": "Compartilhar este app"
   },
   "fr": {
     "name": "Français",
@@ -847,7 +854,8 @@ const messages = {
     "warnAliasExpanded": "Alias expanded: {v}",
     "betaNote": "Beta (v001): Full English and Traditional Chinese UI. Other languages currently fall back to English for cron labels while Help keeps all 18 languages.",
     "privacyNote": "100% local & private: expressions and timezones stay in your browser. Zero uploads, zero external CDNs.",
-    "cronTips": "Tip: Standard cron has 5 fields — minute (0–59), hour (0–23), day of month (1–31), month (1–12 or JAN–DEC), and weekday (0–6 or SUN–SAT, 7 = Sun)."
+    "cronTips": "Tip: Standard cron has 5 fields — minute (0–59), hour (0–23), day of month (1–31), month (1–12 or JAN–DEC), and weekday (0–6 or SUN–SAT, 7 = Sun).",
+    "shareApp": "Partager cette app"
   },
   "de": {
     "name": "Deutsch",
@@ -953,7 +961,8 @@ const messages = {
     "warnAliasExpanded": "Alias expanded: {v}",
     "betaNote": "Beta (v001): Full English and Traditional Chinese UI. Other languages currently fall back to English for cron labels while Help keeps all 18 languages.",
     "privacyNote": "100% local & private: expressions and timezones stay in your browser. Zero uploads, zero external CDNs.",
-    "cronTips": "Tip: Standard cron has 5 fields — minute (0–59), hour (0–23), day of month (1–31), month (1–12 or JAN–DEC), and weekday (0–6 or SUN–SAT, 7 = Sun)."
+    "cronTips": "Tip: Standard cron has 5 fields — minute (0–59), hour (0–23), day of month (1–31), month (1–12 or JAN–DEC), and weekday (0–6 or SUN–SAT, 7 = Sun).",
+    "shareApp": "Diese App teilen"
   },
   "it": {
     "name": "Italiano",
@@ -1059,7 +1068,8 @@ const messages = {
     "warnAliasExpanded": "Alias expanded: {v}",
     "betaNote": "Beta (v001): Full English and Traditional Chinese UI. Other languages currently fall back to English for cron labels while Help keeps all 18 languages.",
     "privacyNote": "100% local & private: expressions and timezones stay in your browser. Zero uploads, zero external CDNs.",
-    "cronTips": "Tip: Standard cron has 5 fields — minute (0–59), hour (0–23), day of month (1–31), month (1–12 or JAN–DEC), and weekday (0–6 or SUN–SAT, 7 = Sun)."
+    "cronTips": "Tip: Standard cron has 5 fields — minute (0–59), hour (0–23), day of month (1–31), month (1–12 or JAN–DEC), and weekday (0–6 or SUN–SAT, 7 = Sun).",
+    "shareApp": "Condividi questa app"
   },
   "ru": {
     "name": "Русский",
@@ -1165,7 +1175,8 @@ const messages = {
     "warnAliasExpanded": "Alias expanded: {v}",
     "betaNote": "Beta (v001): Full English and Traditional Chinese UI. Other languages currently fall back to English for cron labels while Help keeps all 18 languages.",
     "privacyNote": "100% local & private: expressions and timezones stay in your browser. Zero uploads, zero external CDNs.",
-    "cronTips": "Tip: Standard cron has 5 fields — minute (0–59), hour (0–23), day of month (1–31), month (1–12 or JAN–DEC), and weekday (0–6 or SUN–SAT, 7 = Sun)."
+    "cronTips": "Tip: Standard cron has 5 fields — minute (0–59), hour (0–23), day of month (1–31), month (1–12 or JAN–DEC), and weekday (0–6 or SUN–SAT, 7 = Sun).",
+    "shareApp": "Поделиться приложением"
   },
   "tr": {
     "name": "Türkçe",
@@ -1271,7 +1282,8 @@ const messages = {
     "warnAliasExpanded": "Alias expanded: {v}",
     "betaNote": "Beta (v001): Full English and Traditional Chinese UI. Other languages currently fall back to English for cron labels while Help keeps all 18 languages.",
     "privacyNote": "100% local & private: expressions and timezones stay in your browser. Zero uploads, zero external CDNs.",
-    "cronTips": "Tip: Standard cron has 5 fields — minute (0–59), hour (0–23), day of month (1–31), month (1–12 or JAN–DEC), and weekday (0–6 or SUN–SAT, 7 = Sun)."
+    "cronTips": "Tip: Standard cron has 5 fields — minute (0–59), hour (0–23), day of month (1–31), month (1–12 or JAN–DEC), and weekday (0–6 or SUN–SAT, 7 = Sun).",
+    "shareApp": "Bu uygulamayı paylaş"
   },
   "ar": {
     "name": "العربية",
@@ -1377,7 +1389,8 @@ const messages = {
     "warnAliasExpanded": "Alias expanded: {v}",
     "betaNote": "Beta (v001): Full English and Traditional Chinese UI. Other languages currently fall back to English for cron labels while Help keeps all 18 languages.",
     "privacyNote": "100% local & private: expressions and timezones stay in your browser. Zero uploads, zero external CDNs.",
-    "cronTips": "Tip: Standard cron has 5 fields — minute (0–59), hour (0–23), day of month (1–31), month (1–12 or JAN–DEC), and weekday (0–6 or SUN–SAT, 7 = Sun)."
+    "cronTips": "Tip: Standard cron has 5 fields — minute (0–59), hour (0–23), day of month (1–31), month (1–12 or JAN–DEC), and weekday (0–6 or SUN–SAT, 7 = Sun).",
+    "shareApp": "شارك هذا التطبيق"
   },
   "hi": {
     "name": "हिन्दी",
@@ -1483,7 +1496,8 @@ const messages = {
     "warnAliasExpanded": "Alias expanded: {v}",
     "betaNote": "Beta (v001): Full English and Traditional Chinese UI. Other languages currently fall back to English for cron labels while Help keeps all 18 languages.",
     "privacyNote": "100% local & private: expressions and timezones stay in your browser. Zero uploads, zero external CDNs.",
-    "cronTips": "Tip: Standard cron has 5 fields — minute (0–59), hour (0–23), day of month (1–31), month (1–12 or JAN–DEC), and weekday (0–6 or SUN–SAT, 7 = Sun)."
+    "cronTips": "Tip: Standard cron has 5 fields — minute (0–59), hour (0–23), day of month (1–31), month (1–12 or JAN–DEC), and weekday (0–6 or SUN–SAT, 7 = Sun).",
+    "shareApp": "यह ऐप शेयर करें"
   },
   "bn": {
     "name": "বাংলা",
@@ -1589,7 +1603,8 @@ const messages = {
     "warnAliasExpanded": "Alias expanded: {v}",
     "betaNote": "Beta (v001): Full English and Traditional Chinese UI. Other languages currently fall back to English for cron labels while Help keeps all 18 languages.",
     "privacyNote": "100% local & private: expressions and timezones stay in your browser. Zero uploads, zero external CDNs.",
-    "cronTips": "Tip: Standard cron has 5 fields — minute (0–59), hour (0–23), day of month (1–31), month (1–12 or JAN–DEC), and weekday (0–6 or SUN–SAT, 7 = Sun)."
+    "cronTips": "Tip: Standard cron has 5 fields — minute (0–59), hour (0–23), day of month (1–31), month (1–12 or JAN–DEC), and weekday (0–6 or SUN–SAT, 7 = Sun).",
+    "shareApp": "এই অ্যাপটি শেয়ার করুন"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -1695,7 +1710,8 @@ const messages = {
     "warnAliasExpanded": "Alias expanded: {v}",
     "betaNote": "Beta (v001): Full English and Traditional Chinese UI. Other languages currently fall back to English for cron labels while Help keeps all 18 languages.",
     "privacyNote": "100% local & private: expressions and timezones stay in your browser. Zero uploads, zero external CDNs.",
-    "cronTips": "Tip: Standard cron has 5 fields — minute (0–59), hour (0–23), day of month (1–31), month (1–12 or JAN–DEC), and weekday (0–6 or SUN–SAT, 7 = Sun)."
+    "cronTips": "Tip: Standard cron has 5 fields — minute (0–59), hour (0–23), day of month (1–31), month (1–12 or JAN–DEC), and weekday (0–6 or SUN–SAT, 7 = Sun).",
+    "shareApp": "Bagikan aplikasi ini"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -1801,7 +1817,8 @@ const messages = {
     "warnAliasExpanded": "Alias expanded: {v}",
     "betaNote": "Beta (v001): Full English and Traditional Chinese UI. Other languages currently fall back to English for cron labels while Help keeps all 18 languages.",
     "privacyNote": "100% local & private: expressions and timezones stay in your browser. Zero uploads, zero external CDNs.",
-    "cronTips": "Tip: Standard cron has 5 fields — minute (0–59), hour (0–23), day of month (1–31), month (1–12 or JAN–DEC), and weekday (0–6 or SUN–SAT, 7 = Sun)."
+    "cronTips": "Tip: Standard cron has 5 fields — minute (0–59), hour (0–23), day of month (1–31), month (1–12 or JAN–DEC), and weekday (0–6 or SUN–SAT, 7 = Sun).",
+    "shareApp": "Chia sẻ ứng dụng này"
   },
   "th": {
     "name": "ไทย",
@@ -1907,7 +1924,8 @@ const messages = {
     "warnAliasExpanded": "Alias expanded: {v}",
     "betaNote": "Beta (v001): Full English and Traditional Chinese UI. Other languages currently fall back to English for cron labels while Help keeps all 18 languages.",
     "privacyNote": "100% local & private: expressions and timezones stay in your browser. Zero uploads, zero external CDNs.",
-    "cronTips": "Tip: Standard cron has 5 fields — minute (0–59), hour (0–23), day of month (1–31), month (1–12 or JAN–DEC), and weekday (0–6 or SUN–SAT, 7 = Sun)."
+    "cronTips": "Tip: Standard cron has 5 fields — minute (0–59), hour (0–23), day of month (1–31), month (1–12 or JAN–DEC), and weekday (0–6 or SUN–SAT, 7 = Sun).",
+    "shareApp": "แชร์แอปนี้"
   }
 };
 
