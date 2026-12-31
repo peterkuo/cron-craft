@@ -1,0 +1,4550 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Cron Craft — build, translate, and preview standard 5-field cron schedules across timezones offline.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Cron Craft">
+  <meta property="og:description" content="Build, translate, and preview standard 5-field cron schedules across timezones offline.">
+  <title>Cron Craft</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --surface-alt: #eeece3;
+  --ink: #263128;
+  --ink-soft: #59635b;
+  --accent: #345747;
+  --accent-hover: #294638;
+  --accent-soft: #e4ede8;
+  --line: #dad8cd;
+  --line-strong: #c2c0b3;
+  --warn-ink: #8a4315;
+  --warn-bg: #faf0e5;
+  --warn-line: #e4c3a4;
+  --err-ink: #8c2626;
+  --err-bg: #faeaea;
+  --err-line: #e0b2b2;
+  --info-ink: #284b5c;
+  --info-bg: #eaf1f4;
+  --info-line: #bfd0d8;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --tap-min: 44px;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  --top-gap: 32px;
+  font: 100%/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(28px, 4.5svh, 52px); }
+}
+
+@media (max-height: 500px) {
+  :root { --top-gap: 20px; }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+}
+
+main {
+  width: min(100%, 66rem);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Header */
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.brand strong {
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+
+.brand small {
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+button, select, input, #offline {
+  font: inherit;
+  color: inherit;
+}
+
+button, select, #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  padding: 0 12px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+button:hover:not(:disabled), select:hover {
+  border-color: var(--line-strong);
+  background: var(--surface-alt);
+}
+
+button:active:not(:disabled) {
+  filter: brightness(0.95);
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 2.5px solid var(--accent);
+  outline-offset: 2px;
+}
+
+#language {
+  min-width: 7.5rem;
+  max-width: 11rem;
+  font-size: 0.92rem;
+  padding-inline: 10px 8px;
+}
+
+#help {
+  width: 44px;
+  padding: 0;
+  font-weight: 600;
+  font-size: 1rem;
+  background: var(--surface-alt);
+}
+
+/* Hero expression card */
+.hero {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.hero-top label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  letter-spacing: 0.01em;
+}
+
+.cadence-badge {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.78rem;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: 999px;
+  padding: 3px 10px;
+  white-space: nowrap;
+}
+
+.cadence-badge.is-risk {
+  color: var(--warn-ink);
+  background: var(--warn-bg);
+}
+
+.expr-row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+  flex-wrap: wrap;
+}
+
+#cronInput {
+  flex: 1 1 14rem;
+  min-width: 0;
+  min-height: 56px;
+  padding: 8px 14px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--bg);
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(1.2rem, 3.8vw, 1.65rem);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-align: center;
+  color: var(--ink);
+}
+
+#cronInput:focus {
+  border-color: var(--accent);
+  background: var(--surface);
+  outline: none;
+  box-shadow: 0 0 0 3px #34574722;
+}
+
+#cronInput.is-invalid {
+  border-color: var(--err-ink);
+  background: var(--err-bg);
+}
+
+.expr-actions {
+  display: flex;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 56px;
+  padding-inline: 18px;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fffef9;
+  font-weight: 600;
+  border-radius: var(--radius);
+  white-space: nowrap;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  min-height: 56px;
+  padding: 0;
+  background: var(--surface-alt);
+  border-radius: var(--radius);
+}
+
+.btn-icon-sm {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  background: var(--surface-alt);
+}
+
+/* 5-field tabs strip */
+.field-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.field-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 54px;
+  padding: 6px 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  text-align: center;
+  min-width: 0;
+}
+
+.field-tab[aria-selected="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.field-tab .tok {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.92rem;
+  font-weight: 700;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.field-tab .lbl {
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.field-tab[aria-selected="true"] .lbl {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Translation & warnings */
+.human-text {
+  margin: 0;
+  padding: 12px 14px;
+  background: var(--surface-alt);
+  border-radius: var(--radius-sm);
+  font-size: clamp(1rem, 2.3vw, 1.15rem);
+  font-weight: 600;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  min-height: 3.2rem;
+  display: flex;
+  align-items: center;
+}
+
+.human-text.is-invalid {
+  color: var(--err-ink);
+  background: var(--err-bg);
+}
+
+.status-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.status-banner[hidden] {
+  display: none;
+}
+
+.alert-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 0.88rem;
+  line-height: 1.45;
+  border: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.alert-item.is-error {
+  color: var(--err-ink);
+  background: var(--err-bg);
+  border-color: var(--err-line);
+}
+
+.alert-item.is-warn {
+  color: var(--warn-ink);
+  background: var(--warn-bg);
+  border-color: var(--warn-line);
+}
+
+.alert-item.is-info {
+  color: var(--info-ink);
+  background: var(--info-bg);
+  border-color: var(--info-line);
+}
+
+.alert-dot {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  margin-top: 0.45em;
+}
+
+/* Presets strip */
+.presets-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 2px;
+  border-top: 1px solid var(--line);
+}
+
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.preset-btn {
+  min-height: 40px;
+  padding: 6px 11px;
+  font-size: 0.84rem;
+  border-radius: 999px;
+  background: var(--bg);
+  white-space: nowrap;
+}
+
+.preset-btn.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.btn-subtle {
+  min-height: 40px;
+  padding: 6px 12px;
+  font-size: 0.84rem;
+  background: transparent;
+  border-color: transparent;
+  color: var(--ink-soft);
+}
+
+.btn-subtle:hover:not(:disabled) {
+  background: var(--surface-alt);
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+/* Main two-column workspace */
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 18px;
+  min-width: 0;
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.card-head h2 {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 700;
+}
+
+.field-meta {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+}
+
+/* Builder mode selector */
+.mode-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.mode-pill {
+  flex: 1 1 auto;
+  min-height: 44px;
+  padding: 6px 10px;
+  font-size: 0.88rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  text-align: center;
+}
+
+.mode-pill[aria-checked="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fffef9;
+  font-weight: 600;
+}
+
+.mode-panel[hidden] { display: none; }
+
+.panel-hint {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+
+/* Step controls */
+.step-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: flex-end;
+  margin-bottom: 12px;
+}
+
+.stepper-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.stepper-group label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.stepper {
+  display: inline-flex;
+  align-items: stretch;
+}
+
+.stepper button {
+  width: 44px;
+  padding: 0;
+  font-size: 1.2rem;
+  font-weight: 600;
+  background: var(--surface-alt);
+}
+
+.stepper button:first-child {
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+}
+
+.stepper button:last-child {
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.stepper input {
+  width: 68px;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-inline: 0;
+  background: var(--surface);
+  text-align: center;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 1rem;
+  font-weight: 600;
+  -moz-appearance: textfield;
+}
+
+.unit-label {
+  display: none;
+}
+
+.chip-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip-btn {
+  min-width: 46px;
+  min-height: 44px;
+  padding: 0 12px;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.88rem;
+  background: var(--bg);
+}
+
+.chip-btn.is-active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* Range controls */
+.range-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 10px;
+  align-items: end;
+}
+
+.field-select {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field-select label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.field-select select {
+  width: 100%;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.range-sep {
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+/* Specific value grid */
+.specific-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.btn-link {
+  min-height: 40px;
+  padding: 4px 8px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--accent);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.value-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
+  gap: 6px;
+}
+
+.value-grid.is-wide {
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+}
+
+.val-btn {
+  min-width: 0;
+  min-height: 44px;
+  padding: 4px 2px;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.86rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+}
+
+.val-btn.is-selected {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fffef9;
+  font-weight: 600;
+}
+
+.btn-secondary {
+  margin-top: 10px;
+  background: var(--surface-alt);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+/* Next 10 runs panel */
+.runs-head {
+  align-items: center;
+}
+
+.runs-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+#tzSelect {
+  font-size: 0.86rem;
+  max-width: 13.5rem;
+  min-width: 7.5rem;
+}
+
+.runs-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.run-item {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  padding: 9px 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.run-idx {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+}
+
+.run-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.run-time {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.9rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.run-utc {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.74rem;
+  color: var(--ink-soft);
+}
+
+.run-rel {
+  font-size: 0.78rem;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.runs-empty {
+  margin: 8px 0;
+  padding: 16px;
+  border-radius: var(--radius-sm);
+  background: var(--err-bg);
+  color: var(--err-ink);
+  font-size: 0.9rem;
+}
+
+.runs-empty[hidden] { display: none; }
+
+.runs-foot {
+  margin: 12px 0 0;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+
+/* Dialog / Help */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+
+dialog::backdrop { background: #262d2952; }
+
+dialog form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+dialog h2 { margin: 0; font-size: 1.15rem; }
+dialog h3 { margin: 1rem 0 0.25rem; font-size: 0.96rem; }
+dialog p { margin: 0.25rem 0 0.75rem; font-size: 0.92rem; line-height: 1.5; }
+
+#close {
+  width: 44px;
+  padding: 0;
+  font-size: 1.3rem;
+  background: var(--surface-alt);
+}
+
+.help-lang-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.help-lang-row label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+.help-lang-row #language {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 14rem;
+}
+.beta-note {
+  padding: 8px 11px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.86rem;
+}
+
+#offline {
+  display: block;
+  margin-top: 1rem;
+  padding: 10px 12px;
+  text-align: center;
+  text-decoration: none;
+  background: var(--surface-alt);
+  overflow-wrap: anywhere;
+}
+
+footer {
+  border-top: 1px solid var(--line);
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  font-size: 0.9rem;
+}
+
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+}
+
+.footer-links a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--accent);
+}
+
+footer a, summary { color: var(--accent); cursor: pointer; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.8rem; }
+
+#update[hidden] { display: none; }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--surface-alt); overflow-wrap: anywhere; }
+#update:disabled { opacity: 0.6; }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: 0.92rem; }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line); overflow-wrap: anywhere; }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer; }
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: 0.9rem; line-height: 1.5; }
+.current-version { font-weight: 600; font-size: 0.92rem; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.84rem; color: var(--ink-soft); }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--surface-alt); text-decoration: none; padding: 8px 12px; border-radius: 10px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation; }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word; }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer; }
+#versions [hidden] { display: none; }
+
+/* Toast top-layer */
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.92rem;
+  max-width: min(92vw, 26rem);
+  text-align: center;
+  box-shadow: 0 6px 22px #0000002e;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.16s ease;
+}
+
+#toast:not(:popover-open) { display: none; }
+#toast:popover-open, #toast.show { opacity: 1; }
+
+/* Responsive mobile */
+@media (max-width: 860px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  header {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+  .brand {
+    flex-wrap: nowrap;
+    gap: 6px;
+    overflow: hidden;
+  }
+  .brand strong {
+    font-size: 1.05rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .brand small {
+    flex-shrink: 0;
+    font-size: 0.74rem;
+  }
+  .header-actions {
+    flex-shrink: 0;
+  }
+  .hero, .card {
+    padding: 14px;
+    border-radius: 14px;
+  }
+  .expr-row {
+    flex-direction: column;
+  }
+  #cronInput {
+    flex: 0 0 auto;
+    flex-basis: auto;
+    width: 100%;
+    height: 54px;
+    min-height: 54px;
+  }
+  .expr-actions {
+    width: 100%;
+  }
+  .btn-primary {
+    flex: 1;
+    min-height: 48px;
+  }
+  .btn-icon {
+    min-height: 48px;
+    width: 48px;
+  }
+  .field-strip {
+    gap: 4px;
+  }
+  .field-tab {
+    padding: 5px 2px;
+  }
+  .field-tab .lbl {
+    font-size: 0.68rem;
+  }
+  .preset-btn, .btn-subtle {
+    min-height: 44px;
+  }
+  .runs-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+  #tzSelect {
+    flex: 1 1 auto;
+    max-width: none;
+  }
+  .run-item {
+    grid-template-columns: 22px minmax(0, 1fr);
+  }
+  .run-rel {
+    grid-column: 2;
+    font-size: 0.76rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand">
+        <strong id="appTitle">Cron Craft</strong>
+        <small id="version" dir="ltr">v001 · Beta by TaiOne</small>
+      </div>
+      <div class="header-actions">
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="hero" aria-labelledby="exprLabel">
+      <div class="hero-top">
+        <label id="exprLabel" for="cronInput" data-text="exprLabel">Cron expression (5 fields)</label>
+        <span id="cadenceBadge" class="cadence-badge" dir="ltr">—</span>
+      </div>
+
+      <div class="expr-row" dir="ltr">
+        <input id="cronInput" type="text" value="0 9 * * 1-5" inputmode="text" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-describedby="humanText statusBanner" aria-label="Cron expression">
+        <div class="expr-actions">
+          <button id="copyBtn" type="button" class="btn-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span data-text="copy">Copy</span>
+          </button>
+          <button id="shareBtn" type="button" class="btn-icon" aria-label="Share link">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="fieldTabs" class="field-strip" role="tablist" aria-label="Cron fields"></div>
+
+      <p id="humanText" class="human-text" aria-live="polite"></p>
+      <div id="statusBanner" class="status-banner" role="alert" hidden></div>
+
+      <div class="presets-row">
+        <div id="presets" class="presets" role="group" aria-label="Common schedules"></div>
+        <button id="resetBtn" type="button" class="btn-subtle" data-text="reset">Reset</button>
+      </div>
+    </section>
+
+    <div class="workspace">
+      <section class="card builder-card" aria-labelledby="builderTitle">
+        <div class="card-head">
+          <h2 id="builderTitle" data-text="builderTitle">Visual builder</h2>
+          <span id="activeFieldMeta" class="field-meta" dir="ltr"></span>
+        </div>
+
+        <div id="modePills" class="mode-pills" role="radiogroup" aria-label="Schedule mode"></div>
+
+        <div id="panelEvery" class="mode-panel">
+          <p id="everyHint" class="panel-hint"></p>
+        </div>
+
+        <div id="panelStep" class="mode-panel" hidden>
+          <div class="step-controls">
+            <div class="stepper-group">
+              <label for="stepValue" data-text="stepEvery">Every</label>
+              <div class="stepper" dir="ltr">
+                <button id="stepDec" type="button" aria-label="Decrease interval">−</button>
+                <input id="stepValue" type="number" min="1" max="59" value="5" inputmode="numeric">
+                <button id="stepInc" type="button" aria-label="Increase interval">+</button>
+              </div>
+              <span id="stepUnit" class="unit-label"></span>
+            </div>
+            <div class="stepper-group">
+              <label for="stepStart" data-text="stepStart">Starting at</label>
+              <select id="stepStart"></select>
+            </div>
+          </div>
+          <div id="stepPresets" class="chip-grid compact"></div>
+        </div>
+
+        <div id="panelRange" class="mode-panel" hidden>
+          <div class="range-controls">
+            <div class="field-select">
+              <label for="rangeFrom" data-text="rangeFrom">From</label>
+              <select id="rangeFrom"></select>
+            </div>
+            <span class="range-sep" aria-hidden="true">—</span>
+            <div class="field-select">
+              <label for="rangeTo" data-text="rangeTo">To</label>
+              <select id="rangeTo"></select>
+            </div>
+          </div>
+        </div>
+
+        <div id="panelSpecific" class="mode-panel" hidden>
+          <div class="specific-head">
+            <span id="specificHint" class="panel-hint"></span>
+            <button id="clearFieldBtn" type="button" class="btn-link" data-text="selectAll">Select all</button>
+          </div>
+          <div id="valueGrid" class="value-grid" role="group"></div>
+        </div>
+
+        <div id="panelCustom" class="mode-panel" hidden>
+          <p class="panel-hint" data-text="customHint"></p>
+          <button id="simplifyBtn" type="button" class="btn-secondary" data-text="switchToSpecific">Edit as value grid</button>
+        </div>
+      </section>
+
+      <section class="card runs-card" aria-labelledby="runsTitle">
+        <div class="card-head runs-head">
+          <h2 id="runsTitle" data-text="nextRunsTitle">Next 10 runs</h2>
+          <div class="runs-controls">
+            <select id="tzSelect" aria-label="Timezone"></select>
+            <button id="copyRunsBtn" type="button" class="btn-icon-sm" aria-label="Copy schedule">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </button>
+          </div>
+        </div>
+        <ol id="runsList" class="runs-list" aria-live="polite"></ol>
+        <p id="runsEmpty" class="runs-empty" hidden></p>
+        <p id="runsFoot" class="runs-foot" data-text="runsFoot"></p>
+      </section>
+    </div>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+    <div class="help-lang-row">
+      <label for="language" data-text="language">Language</label>
+      <select id="language" aria-label="Language"></select>
+    </div>
+    <p data-text="betaNote" class="beta-note"></p>
+    <p data-text="privacyNote"></p>
+    <p data-text="cronTips"></p>
+    <p data-text="fixedVersion"></p>
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="viewMoreApps">View more apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=cron-craft&amp;v=v001&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+<script>
+const RELEASE = 'v002';
+</script>
+<script>
+'use strict';
+
+const messages = {
+  "en": {
+    "name": "English",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "viewMoreApps": "View more apps by TaiOne ↗",
+    "clear": "Clear",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "appTitle": "Cron Craft",
+    "exprLabel": "Cron expression (5 fields)",
+    "copy": "Copy",
+    "share": "Share link",
+    "reset": "Reset",
+    "copyRuns": "Copy next 10 runs",
+    "timezone": "Timezone",
+    "localTz": "Local",
+    "builderTitle": "Visual builder",
+    "nextRunsTitle": "Next 10 runs",
+    "fieldTabsLabel": "Cron fields",
+    "modeLabel": "Schedule mode",
+    "presetsLabel": "Common schedules",
+    "fieldMinute": "Minute",
+    "fieldHour": "Hour",
+    "fieldDom": "Day",
+    "fieldMonth": "Month",
+    "fieldDow": "Weekday",
+    "preset_every5m": "Every 5m",
+    "preset_hourly": "Hourly",
+    "preset_daily9": "Daily 09:00",
+    "preset_weekdays9": "Weekdays 09:00",
+    "preset_weeklyMon": "Mon 09:00",
+    "preset_monthly1": "Monthly 1st",
+    "modeEvery": "Every",
+    "modeStep": "Interval",
+    "modeRange": "Range",
+    "modeSpecific": "Specific",
+    "modeCustom": "Custom",
+    "everyHint": "Runs on every valid {f} value (*).",
+    "stepEvery": "Every",
+    "stepStart": "Starting at",
+    "stepDec": "Decrease interval",
+    "stepInc": "Increase interval",
+    "rangeFrom": "From",
+    "rangeTo": "To",
+    "specificHint": "{n} selected. Leave empty to match all (*).",
+    "selectAll": "Match all (*)",
+    "customHint": "This field uses a combined syntax (such as a range with a step). Switch to the value grid to rebuild it with taps.",
+    "switchToSpecific": "Edit as value grid",
+    "runsFoot": "DST spring-forward gaps are skipped; repeated fall-back minutes run once. Calculations stay 100% local.",
+    "runsInvalid": "Fix the cron expression above to preview upcoming run times.",
+    "runsImpossible": "No matching date exists for this expression.",
+    "runsEmpty": "No runs found within the next 40 years.",
+    "cadenceNone": "No runs",
+    "cadencePerDay": "~{n}/day",
+    "cadencePerMonth": "~{n}/mo",
+    "cadencePerYear": "~{n}/yr",
+    "copiedExpr": "Expression copied.",
+    "copiedRuns": "Next 10 runs copied.",
+    "copiedShare": "Share link copied.",
+    "copyFailed": "Copy failed — select and copy manually.",
+    "alreadyDefault": "Already at the default schedule.",
+    "resetDone": "Reset to default (weekdays 09:00).",
+    "errEmpty": "Enter a 5-field cron expression (minute hour day month weekday).",
+    "errSixFields": "Detected 6 fields. Standard cron here uses 5 fields (no seconds column).",
+    "errSevenFields": "Detected 7 fields (Quartz-style). Standard cron here uses 5 fields (minute hour day month weekday).",
+    "errFieldCount": "Expected 5 fields, got {n}. Format: minute hour day month weekday.",
+    "errUnknownAlias": "Unknown alias {v}. Supported: @yearly, @monthly, @weekly, @daily, @hourly.",
+    "errInvertedRange": "Invalid range in {f}: {v} (start is greater than end).",
+    "errStep": "Invalid interval step in {f}: {v}.",
+    "errFieldSyntax": "Invalid value in {f}: {v}.",
+    "errGeneric": "Could not parse this cron expression.",
+    "warnEveryMinute": "High frequency alert: runs every minute (~1,440 times/day, ~43,200/month). Double-check API and billing limits.",
+    "warnHighFreq": "High frequency alert: runs ~{n} times/day. Confirm expected compute and billing costs.",
+    "warnDomDowOr": "Classic cron pitfall: when both Day and Weekday are set, POSIX cron matches either one (OR, not AND).",
+    "warnImpossibleDate": "Impossible calendar date: this month and day combination never exists.",
+    "warnLeapDay": "Leap day schedule: only runs on February 29 (every 4 years).",
+    "warnSundaySeven": "Weekday 7 was normalized to 0 (Sunday).",
+    "warnStepOne": "Step /1 behaves the same as * (every value).",
+    "warnAliasExpanded": "Alias expanded: {v}",
+    "betaNote": "Beta (v001): Full English and Traditional Chinese UI. Other languages currently fall back to English for cron labels while Help keeps all 18 languages.",
+    "privacyNote": "100% local & private: expressions and timezones stay in your browser. Zero uploads, zero external CDNs.",
+    "cronTips": "Tip: Standard cron has 5 fields — minute (0–59), hour (0–23), day of month (1–31), month (1–12 or JAN–DEC), and weekday (0–6 or SUN–SAT, 7 = Sun)."
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "pastTitle": "歷史版本",
+    "pastCurrent": "目前版本",
+    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
+    "openPast": "開啟",
+    "savePast": "下載",
+    "pastAll": "顯示全部版本",
+    "pastLoading": "載入中…",
+    "pastEmpty": "目前沒有可用的舊版。",
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "使用說明",
+    "close": "關閉",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
+    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
+    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "feedback": "回報問題／建議／敲碗",
+    "viewMoreApps": "查看 TaiOne 的其他應用程式 ↗",
+    "clear": "清除",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。",
+    "appTitle": "Cron 排程翻譯",
+    "exprLabel": "Cron 排程表達式（標準 5 欄）",
+    "copy": "複製",
+    "share": "分享連結",
+    "reset": "重設",
+    "copyRuns": "複製接下來 10 次時間",
+    "timezone": "時區",
+    "localTz": "本機",
+    "builderTitle": "視覺化積木設定",
+    "nextRunsTitle": "接下來 10 次觸發時間",
+    "fieldTabsLabel": "Cron 欄位切換",
+    "modeLabel": "設定模式",
+    "presetsLabel": "常見排程範本",
+    "fieldMinute": "分鐘",
+    "fieldHour": "小時",
+    "fieldDom": "日",
+    "fieldMonth": "月",
+    "fieldDow": "星期",
+    "preset_every5m": "每 5 分鐘",
+    "preset_hourly": "每小時整點",
+    "preset_daily9": "每天 09:00",
+    "preset_weekdays9": "平日 09:00",
+    "preset_weeklyMon": "每週一 09:00",
+    "preset_monthly1": "每月 1 號",
+    "modeEvery": "全部 (*)",
+    "modeStep": "每隔",
+    "modeRange": "區間",
+    "modeSpecific": "指定",
+    "modeCustom": "複合語法",
+    "everyHint": "在每一個有效的「{f}」值都會觸發（*）。",
+    "stepEvery": "間隔",
+    "stepStart": "起始值",
+    "stepDec": "減少間隔",
+    "stepInc": "增加間隔",
+    "rangeFrom": "起始",
+    "rangeTo": "結束",
+    "specificHint": "已選 {n} 項；全不選或全選時會自動簡化為 *。",
+    "selectAll": "全部 (*)",
+    "customHint": "此欄位包含複合語法（例如區間搭配間隔）。點擊下方按鈕可改用格點模式重新勾選。",
+    "switchToSpecific": "改用格點編輯",
+    "runsFoot": "夏令時間跳過不存在的時刻；重複時刻僅觸發一次。所有計算皆於本機完成。",
+    "runsInvalid": "請先修正上方排程語法，才能試算觸發時間。",
+    "runsImpossible": "此月日組合在日曆上不存在，永遠不會觸發。",
+    "runsEmpty": "未來 40 年內找不到符合的觸發時間。",
+    "cadenceNone": "無觸發",
+    "cadencePerDay": "約 {n} 次/日",
+    "cadencePerMonth": "約 {n} 次/月",
+    "cadencePerYear": "約 {n} 次/年",
+    "copiedExpr": "已複製 Cron 表達式",
+    "copiedRuns": "已複製接下來 10 次觸發時間",
+    "copiedShare": "已複製分享連結",
+    "copyFailed": "複製失敗，請手動選取複製",
+    "alreadyDefault": "目前已是預設排程",
+    "resetDone": "已重設為預設（平日 09:00）",
+    "errEmpty": "請輸入標準 5 欄 Cron 表達式（分 時 日 月 星期）。",
+    "errSixFields": "偵測到 6 欄格式：本工具支援標準 5 欄 Cron（不含「秒」欄）。",
+    "errSevenFields": "偵測到 7 欄格式（Quartz 風格）：本工具支援標準 5 欄 Cron（分 時 日 月 星期）。",
+    "errFieldCount": "需要 5 個欄位，目前收到 {n} 個。格式為：分 時 日 月 星期。",
+    "errUnknownAlias": "不支援的別名 {v}。可用：@yearly、@monthly、@weekly、@daily、@hourly。",
+    "errInvertedRange": "「{f}」區間順序錯誤：{v}（起始大於結束）。",
+    "errStep": "「{f}」間隔數值無效：{v}。",
+    "errFieldSyntax": "「{f}」格式無效：{v}。",
+    "errGeneric": "無法解析這組 Cron 表達式。",
+    "warnEveryMinute": "高頻帳單風險：每分鐘都會觸發（約 1,440 次/日、43,200 次/月），請確認額度與費用上限。",
+    "warnHighFreq": "高頻提醒：每天觸發約 {n} 次，上線前請確認執行成本與 API 限流。",
+    "warnDomDowOr": "經典踩坑提醒：同時指定「日」與「星期」時，標準 Cron 是「或（OR）」關係，兩者符合其一就會執行，而非「且」。",
+    "warnImpossibleDate": "無效日期組合：此月份與日期在日曆上永遠不會同時存在。",
+    "warnLeapDay": "閏日排程：僅在 2 月 29 日（約每 4 年）觸發一次。",
+    "warnSundaySeven": "星期欄位中的 7 已自動視為 0（週日）。",
+    "warnStepOne": "間隔 /1 與 * 完全等價（代表每個值都觸發）。",
+    "warnAliasExpanded": "已展開別名：{v}",
+    "betaNote": "Beta（v001）：首版提供完整繁體中文與英文介面；其他語系操作區暫以英文回退，「？」說明保留 18 語系。",
+    "privacyNote": "100% 本機離線運算：排程與時區設定只留在瀏覽器，零上傳、零外部 CDN。",
+    "cronTips": "小提醒：標準 Cron 共 5 欄 — 分（0–59）、時（0–23）、日（1–31）、月（1–12 或 JAN–DEC）、星期（0–6 或 SUN–SAT，7 代表週日）。"
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "pastTitle": "历史版本",
+    "pastCurrent": "当前版本",
+    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
+    "openPast": "打开",
+    "savePast": "下载",
+    "pastAll": "显示全部版本",
+    "pastLoading": "正在加载…",
+    "pastEmpty": "暂无可用的旧版。",
+    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "使用说明",
+    "close": "关闭",
+    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "browserUpdates": "浏览器每次打开时自动检查并更新。",
+    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
+    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
+    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "feedback": "反馈问题／建议／许愿",
+    "viewMoreApps": "查看 TaiOne 的其他应用 ↗",
+    "clear": "清除",
+    "checkUpdate": "检查更新并安装",
+    "checking": "检查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下载，下次打开时生效。",
+    "updateFailed": "更新失败，请检查网络后重试。",
+    "appTitle": "Cron Craft",
+    "exprLabel": "Cron expression (5 fields)",
+    "copy": "Copy",
+    "share": "Share link",
+    "reset": "Reset",
+    "copyRuns": "Copy next 10 runs",
+    "timezone": "Timezone",
+    "localTz": "Local",
+    "builderTitle": "Visual builder",
+    "nextRunsTitle": "Next 10 runs",
+    "fieldTabsLabel": "Cron fields",
+    "modeLabel": "Schedule mode",
+    "presetsLabel": "Common schedules",
+    "fieldMinute": "Minute",
+    "fieldHour": "Hour",
+    "fieldDom": "Day",
+    "fieldMonth": "Month",
+    "fieldDow": "Weekday",
+    "preset_every5m": "Every 5m",
+    "preset_hourly": "Hourly",
+    "preset_daily9": "Daily 09:00",
+    "preset_weekdays9": "Weekdays 09:00",
+    "preset_weeklyMon": "Mon 09:00",
+    "preset_monthly1": "Monthly 1st",
+    "modeEvery": "Every",
+    "modeStep": "Interval",
+    "modeRange": "Range",
+    "modeSpecific": "Specific",
+    "modeCustom": "Custom",
+    "everyHint": "Runs on every valid {f} value (*).",
+    "stepEvery": "Every",
+    "stepStart": "Starting at",
+    "stepDec": "Decrease interval",
+    "stepInc": "Increase interval",
+    "rangeFrom": "From",
+    "rangeTo": "To",
+    "specificHint": "{n} selected. Leave empty to match all (*).",
+    "selectAll": "Match all (*)",
+    "customHint": "This field uses a combined syntax (such as a range with a step). Switch to the value grid to rebuild it with taps.",
+    "switchToSpecific": "Edit as value grid",
+    "runsFoot": "DST spring-forward gaps are skipped; repeated fall-back minutes run once. Calculations stay 100% local.",
+    "runsInvalid": "Fix the cron expression above to preview upcoming run times.",
+    "runsImpossible": "No matching date exists for this expression.",
+    "runsEmpty": "No runs found within the next 40 years.",
+    "cadenceNone": "No runs",
+    "cadencePerDay": "~{n}/day",
+    "cadencePerMonth": "~{n}/mo",
+    "cadencePerYear": "~{n}/yr",
+    "copiedExpr": "Expression copied.",
+    "copiedRuns": "Next 10 runs copied.",
+    "copiedShare": "Share link copied.",
+    "copyFailed": "Copy failed — select and copy manually.",
+    "alreadyDefault": "Already at the default schedule.",
+    "resetDone": "Reset to default (weekdays 09:00).",
+    "errEmpty": "Enter a 5-field cron expression (minute hour day month weekday).",
+    "errSixFields": "Detected 6 fields. Standard cron here uses 5 fields (no seconds column).",
+    "errSevenFields": "Detected 7 fields (Quartz-style). Standard cron here uses 5 fields (minute hour day month weekday).",
+    "errFieldCount": "Expected 5 fields, got {n}. Format: minute hour day month weekday.",
+    "errUnknownAlias": "Unknown alias {v}. Supported: @yearly, @monthly, @weekly, @daily, @hourly.",
+    "errInvertedRange": "Invalid range in {f}: {v} (start is greater than end).",
+    "errStep": "Invalid interval step in {f}: {v}.",
+    "errFieldSyntax": "Invalid value in {f}: {v}.",
+    "errGeneric": "Could not parse this cron expression.",
+    "warnEveryMinute": "High frequency alert: runs every minute (~1,440 times/day, ~43,200/month). Double-check API and billing limits.",
+    "warnHighFreq": "High frequency alert: runs ~{n} times/day. Confirm expected compute and billing costs.",
+    "warnDomDowOr": "Classic cron pitfall: when both Day and Weekday are set, POSIX cron matches either one (OR, not AND).",
+    "warnImpossibleDate": "Impossible calendar date: this month and day combination never exists.",
+    "warnLeapDay": "Leap day schedule: only runs on February 29 (every 4 years).",
+    "warnSundaySeven": "Weekday 7 was normalized to 0 (Sunday).",
+    "warnStepOne": "Step /1 behaves the same as * (every value).",
+    "warnAliasExpanded": "Alias expanded: {v}",
+    "betaNote": "Beta (v001): Full English and Traditional Chinese UI. Other languages currently fall back to English for cron labels while Help keeps all 18 languages.",
+    "privacyNote": "100% local & private: expressions and timezones stay in your browser. Zero uploads, zero external CDNs.",
+    "cronTips": "Tip: Standard cron has 5 fields — minute (0–59), hour (0–23), day of month (1–31), month (1–12 or JAN–DEC), and weekday (0–6 or SUN–SAT, 7 = Sun)."
+  },
+  "ja": {
+    "name": "日本語",
+    "pastTitle": "バージョン履歴",
+    "pastCurrent": "現在のバージョン",
+    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
+    "openPast": "開く",
+    "savePast": "ダウンロード",
+    "pastAll": "すべてのバージョンを表示",
+    "pastLoading": "読み込み中…",
+    "pastEmpty": "利用できる旧版はありません。",
+    "pastUnavailable": "接続を確認して履歴を開き直してください。",
+    "language": "言語",
+    "auto": "自動",
+    "help": "使い方",
+    "close": "閉じる",
+    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
+    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
+    "download": "オフライン版 HTML を保存",
+    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
+    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。",
+    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
+    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
+    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
+    "feedback": "不具合報告・ご提案・リクエスト",
+    "viewMoreApps": "TaiOne の他のアプリを見る ↗",
+    "clear": "クリア",
+    "checkUpdate": "更新を確認してインストール",
+    "checking": "確認中…",
+    "latest": "最新のバージョンです。",
+    "updated": "次回起動時に新しいバージョンが適用されます。",
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。",
+    "appTitle": "Cron Craft",
+    "exprLabel": "Cron expression (5 fields)",
+    "copy": "Copy",
+    "share": "Share link",
+    "reset": "Reset",
+    "copyRuns": "Copy next 10 runs",
+    "timezone": "Timezone",
+    "localTz": "Local",
+    "builderTitle": "Visual builder",
+    "nextRunsTitle": "Next 10 runs",
+    "fieldTabsLabel": "Cron fields",
+    "modeLabel": "Schedule mode",
+    "presetsLabel": "Common schedules",
+    "fieldMinute": "Minute",
+    "fieldHour": "Hour",
+    "fieldDom": "Day",
+    "fieldMonth": "Month",
+    "fieldDow": "Weekday",
+    "preset_every5m": "Every 5m",
+    "preset_hourly": "Hourly",
+    "preset_daily9": "Daily 09:00",
+    "preset_weekdays9": "Weekdays 09:00",
+    "preset_weeklyMon": "Mon 09:00",
+    "preset_monthly1": "Monthly 1st",
+    "modeEvery": "Every",
+    "modeStep": "Interval",
+    "modeRange": "Range",
+    "modeSpecific": "Specific",
+    "modeCustom": "Custom",
+    "everyHint": "Runs on every valid {f} value (*).",
+    "stepEvery": "Every",
+    "stepStart": "Starting at",
+    "stepDec": "Decrease interval",
+    "stepInc": "Increase interval",
+    "rangeFrom": "From",
+    "rangeTo": "To",
+    "specificHint": "{n} selected. Leave empty to match all (*).",
+    "selectAll": "Match all (*)",
+    "customHint": "This field uses a combined syntax (such as a range with a step). Switch to the value grid to rebuild it with taps.",
+    "switchToSpecific": "Edit as value grid",
+    "runsFoot": "DST spring-forward gaps are skipped; repeated fall-back minutes run once. Calculations stay 100% local.",
+    "runsInvalid": "Fix the cron expression above to preview upcoming run times.",
+    "runsImpossible": "No matching date exists for this expression.",
+    "runsEmpty": "No runs found within the next 40 years.",
+    "cadenceNone": "No runs",
+    "cadencePerDay": "~{n}/day",
+    "cadencePerMonth": "~{n}/mo",
+    "cadencePerYear": "~{n}/yr",
+    "copiedExpr": "Expression copied.",
+    "copiedRuns": "Next 10 runs copied.",
+    "copiedShare": "Share link copied.",
+    "copyFailed": "Copy failed — select and copy manually.",
+    "alreadyDefault": "Already at the default schedule.",
+    "resetDone": "Reset to default (weekdays 09:00).",
+    "errEmpty": "Enter a 5-field cron expression (minute hour day month weekday).",
+    "errSixFields": "Detected 6 fields. Standard cron here uses 5 fields (no seconds column).",
+    "errSevenFields": "Detected 7 fields (Quartz-style). Standard cron here uses 5 fields (minute hour day month weekday).",
+    "errFieldCount": "Expected 5 fields, got {n}. Format: minute hour day month weekday.",
+    "errUnknownAlias": "Unknown alias {v}. Supported: @yearly, @monthly, @weekly, @daily, @hourly.",
+    "errInvertedRange": "Invalid range in {f}: {v} (start is greater than end).",
+    "errStep": "Invalid interval step in {f}: {v}.",
+    "errFieldSyntax": "Invalid value in {f}: {v}.",
+    "errGeneric": "Could not parse this cron expression.",
+    "warnEveryMinute": "High frequency alert: runs every minute (~1,440 times/day, ~43,200/month). Double-check API and billing limits.",
+    "warnHighFreq": "High frequency alert: runs ~{n} times/day. Confirm expected compute and billing costs.",
+    "warnDomDowOr": "Classic cron pitfall: when both Day and Weekday are set, POSIX cron matches either one (OR, not AND).",
+    "warnImpossibleDate": "Impossible calendar date: this month and day combination never exists.",
+    "warnLeapDay": "Leap day schedule: only runs on February 29 (every 4 years).",
+    "warnSundaySeven": "Weekday 7 was normalized to 0 (Sunday).",
+    "warnStepOne": "Step /1 behaves the same as * (every value).",
+    "warnAliasExpanded": "Alias expanded: {v}",
+    "betaNote": "Beta (v001): Full English and Traditional Chinese UI. Other languages currently fall back to English for cron labels while Help keeps all 18 languages.",
+    "privacyNote": "100% local & private: expressions and timezones stay in your browser. Zero uploads, zero external CDNs.",
+    "cronTips": "Tip: Standard cron has 5 fields — minute (0–59), hour (0–23), day of month (1–31), month (1–12 or JAN–DEC), and weekday (0–6 or SUN–SAT, 7 = Sun)."
+  },
+  "ko": {
+    "name": "한국어",
+    "pastTitle": "버전 기록",
+    "pastCurrent": "현재 버전",
+    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
+    "openPast": "열기",
+    "savePast": "다운로드",
+    "pastAll": "모든 버전 표시",
+    "pastLoading": "불러오는 중…",
+    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
+    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.",
+    "language": "언어",
+    "auto": "자동",
+    "help": "도움말",
+    "close": "닫기",
+    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
+    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
+    "download": "오프라인 HTML 다운로드",
+    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
+    "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
+    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
+    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
+    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
+    "feedback": "문제 신고 / 제안 / 새 앱 요청",
+    "viewMoreApps": "TaiOne의 다른 앱 보기 ↗",
+    "clear": "초기화",
+    "checkUpdate": "업데이트 확인 및 설치",
+    "checking": "확인 중…",
+    "latest": "최신 버전입니다.",
+    "updated": "새 버전은 다음에 열 때 적용됩니다.",
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요.",
+    "appTitle": "Cron Craft",
+    "exprLabel": "Cron expression (5 fields)",
+    "copy": "Copy",
+    "share": "Share link",
+    "reset": "Reset",
+    "copyRuns": "Copy next 10 runs",
+    "timezone": "Timezone",
+    "localTz": "Local",
+    "builderTitle": "Visual builder",
+    "nextRunsTitle": "Next 10 runs",
+    "fieldTabsLabel": "Cron fields",
+    "modeLabel": "Schedule mode",
+    "presetsLabel": "Common schedules",
+    "fieldMinute": "Minute",
+    "fieldHour": "Hour",
+    "fieldDom": "Day",
+    "fieldMonth": "Month",
+    "fieldDow": "Weekday",
+    "preset_every5m": "Every 5m",
+    "preset_hourly": "Hourly",
+    "preset_daily9": "Daily 09:00",
+    "preset_weekdays9": "Weekdays 09:00",
+    "preset_weeklyMon": "Mon 09:00",
+    "preset_monthly1": "Monthly 1st",
+    "modeEvery": "Every",
+    "modeStep": "Interval",
+    "modeRange": "Range",
+    "modeSpecific": "Specific",
+    "modeCustom": "Custom",
+    "everyHint": "Runs on every valid {f} value (*).",
+    "stepEvery": "Every",
+    "stepStart": "Starting at",
+    "stepDec": "Decrease interval",
+    "stepInc": "Increase interval",
+    "rangeFrom": "From",
+    "rangeTo": "To",
+    "specificHint": "{n} selected. Leave empty to match all (*).",
+    "selectAll": "Match all (*)",
+    "customHint": "This field uses a combined syntax (such as a range with a step). Switch to the value grid to rebuild it with taps.",
+    "switchToSpecific": "Edit as value grid",
+    "runsFoot": "DST spring-forward gaps are skipped; repeated fall-back minutes run once. Calculations stay 100% local.",
+    "runsInvalid": "Fix the cron expression above to preview upcoming run times.",
+    "runsImpossible": "No matching date exists for this expression.",
+    "runsEmpty": "No runs found within the next 40 years.",
+    "cadenceNone": "No runs",
+    "cadencePerDay": "~{n}/day",
+    "cadencePerMonth": "~{n}/mo",
+    "cadencePerYear": "~{n}/yr",
+    "copiedExpr": "Expression copied.",
+    "copiedRuns": "Next 10 runs copied.",
+    "copiedShare": "Share link copied.",
+    "copyFailed": "Copy failed — select and copy manually.",
+    "alreadyDefault": "Already at the default schedule.",
+    "resetDone": "Reset to default (weekdays 09:00).",
+    "errEmpty": "Enter a 5-field cron expression (minute hour day month weekday).",
+    "errSixFields": "Detected 6 fields. Standard cron here uses 5 fields (no seconds column).",
+    "errSevenFields": "Detected 7 fields (Quartz-style). Standard cron here uses 5 fields (minute hour day month weekday).",
+    "errFieldCount": "Expected 5 fields, got {n}. Format: minute hour day month weekday.",
+    "errUnknownAlias": "Unknown alias {v}. Supported: @yearly, @monthly, @weekly, @daily, @hourly.",
+    "errInvertedRange": "Invalid range in {f}: {v} (start is greater than end).",
+    "errStep": "Invalid interval step in {f}: {v}.",
+    "errFieldSyntax": "Invalid value in {f}: {v}.",
+    "errGeneric": "Could not parse this cron expression.",
+    "warnEveryMinute": "High frequency alert: runs every minute (~1,440 times/day, ~43,200/month). Double-check API and billing limits.",
+    "warnHighFreq": "High frequency alert: runs ~{n} times/day. Confirm expected compute and billing costs.",
+    "warnDomDowOr": "Classic cron pitfall: when both Day and Weekday are set, POSIX cron matches either one (OR, not AND).",
+    "warnImpossibleDate": "Impossible calendar date: this month and day combination never exists.",
+    "warnLeapDay": "Leap day schedule: only runs on February 29 (every 4 years).",
+    "warnSundaySeven": "Weekday 7 was normalized to 0 (Sunday).",
+    "warnStepOne": "Step /1 behaves the same as * (every value).",
+    "warnAliasExpanded": "Alias expanded: {v}",
+    "betaNote": "Beta (v001): Full English and Traditional Chinese UI. Other languages currently fall back to English for cron labels while Help keeps all 18 languages.",
+    "privacyNote": "100% local & private: expressions and timezones stay in your browser. Zero uploads, zero external CDNs.",
+    "cronTips": "Tip: Standard cron has 5 fields — minute (0–59), hour (0–23), day of month (1–31), month (1–12 or JAN–DEC), and weekday (0–6 or SUN–SAT, 7 = Sun)."
+  },
+  "es": {
+    "name": "Español",
+    "pastTitle": "Historial de versiones",
+    "pastCurrent": "Versión actual",
+    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
+    "openPast": "Abrir",
+    "savePast": "Descargar",
+    "pastAll": "Ver todas las versiones",
+    "pastLoading": "Cargando…",
+    "pastEmpty": "No hay versiones anteriores disponibles.",
+    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ayuda",
+    "close": "Cerrar",
+    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
+    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
+    "download": "Descargar HTML sin conexión",
+    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
+    "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.",
+    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
+    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
+    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
+    "feedback": "Reportar problema / sugerencia / idea",
+    "viewMoreApps": "Ver más apps de TaiOne ↗",
+    "clear": "Borrar",
+    "checkUpdate": "Buscar e instalar actualizaciones",
+    "checking": "Buscando…",
+    "latest": "Ya tienes la última versión.",
+    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo.",
+    "appTitle": "Cron Craft",
+    "exprLabel": "Cron expression (5 fields)",
+    "copy": "Copy",
+    "share": "Share link",
+    "reset": "Reset",
+    "copyRuns": "Copy next 10 runs",
+    "timezone": "Timezone",
+    "localTz": "Local",
+    "builderTitle": "Visual builder",
+    "nextRunsTitle": "Next 10 runs",
+    "fieldTabsLabel": "Cron fields",
+    "modeLabel": "Schedule mode",
+    "presetsLabel": "Common schedules",
+    "fieldMinute": "Minute",
+    "fieldHour": "Hour",
+    "fieldDom": "Day",
+    "fieldMonth": "Month",
+    "fieldDow": "Weekday",
+    "preset_every5m": "Every 5m",
+    "preset_hourly": "Hourly",
+    "preset_daily9": "Daily 09:00",
+    "preset_weekdays9": "Weekdays 09:00",
+    "preset_weeklyMon": "Mon 09:00",
+    "preset_monthly1": "Monthly 1st",
+    "modeEvery": "Every",
+    "modeStep": "Interval",
+    "modeRange": "Range",
+    "modeSpecific": "Specific",
+    "modeCustom": "Custom",
+    "everyHint": "Runs on every valid {f} value (*).",
+    "stepEvery": "Every",
+    "stepStart": "Starting at",
+    "stepDec": "Decrease interval",
+    "stepInc": "Increase interval",
+    "rangeFrom": "From",
+    "rangeTo": "To",
+    "specificHint": "{n} selected. Leave empty to match all (*).",
+    "selectAll": "Match all (*)",
+    "customHint": "This field uses a combined syntax (such as a range with a step). Switch to the value grid to rebuild it with taps.",
+    "switchToSpecific": "Edit as value grid",
+    "runsFoot": "DST spring-forward gaps are skipped; repeated fall-back minutes run once. Calculations stay 100% local.",
+    "runsInvalid": "Fix the cron expression above to preview upcoming run times.",
+    "runsImpossible": "No matching date exists for this expression.",
+    "runsEmpty": "No runs found within the next 40 years.",
+    "cadenceNone": "No runs",
+    "cadencePerDay": "~{n}/day",
+    "cadencePerMonth": "~{n}/mo",
+    "cadencePerYear": "~{n}/yr",
+    "copiedExpr": "Expression copied.",
+    "copiedRuns": "Next 10 runs copied.",
+    "copiedShare": "Share link copied.",
+    "copyFailed": "Copy failed — select and copy manually.",
+    "alreadyDefault": "Already at the default schedule.",
+    "resetDone": "Reset to default (weekdays 09:00).",
+    "errEmpty": "Enter a 5-field cron expression (minute hour day month weekday).",
+    "errSixFields": "Detected 6 fields. Standard cron here uses 5 fields (no seconds column).",
+    "errSevenFields": "Detected 7 fields (Quartz-style). Standard cron here uses 5 fields (minute hour day month weekday).",
+    "errFieldCount": "Expected 5 fields, got {n}. Format: minute hour day month weekday.",
+    "errUnknownAlias": "Unknown alias {v}. Supported: @yearly, @monthly, @weekly, @daily, @hourly.",
+    "errInvertedRange": "Invalid range in {f}: {v} (start is greater than end).",
+    "errStep": "Invalid interval step in {f}: {v}.",
+    "errFieldSyntax": "Invalid value in {f}: {v}.",
+    "errGeneric": "Could not parse this cron expression.",
+    "warnEveryMinute": "High frequency alert: runs every minute (~1,440 times/day, ~43,200/month). Double-check API and billing limits.",
+    "warnHighFreq": "High frequency alert: runs ~{n} times/day. Confirm expected compute and billing costs.",
+    "warnDomDowOr": "Classic cron pitfall: when both Day and Weekday are set, POSIX cron matches either one (OR, not AND).",
+    "warnImpossibleDate": "Impossible calendar date: this month and day combination never exists.",
+    "warnLeapDay": "Leap day schedule: only runs on February 29 (every 4 years).",
+    "warnSundaySeven": "Weekday 7 was normalized to 0 (Sunday).",
+    "warnStepOne": "Step /1 behaves the same as * (every value).",
+    "warnAliasExpanded": "Alias expanded: {v}",
+    "betaNote": "Beta (v001): Full English and Traditional Chinese UI. Other languages currently fall back to English for cron labels while Help keeps all 18 languages.",
+    "privacyNote": "100% local & private: expressions and timezones stay in your browser. Zero uploads, zero external CDNs.",
+    "cronTips": "Tip: Standard cron has 5 fields — minute (0–59), hour (0–23), day of month (1–31), month (1–12 or JAN–DEC), and weekday (0–6 or SUN–SAT, 7 = Sun)."
+  },
+  "pt": {
+    "name": "Português",
+    "pastTitle": "Histórico de versões",
+    "pastCurrent": "Versão atual",
+    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
+    "openPast": "Abrir",
+    "savePast": "Baixar",
+    "pastAll": "Ver todas as versões",
+    "pastLoading": "Carregando…",
+    "pastEmpty": "Não há versões anteriores disponíveis.",
+    "pastUnavailable": "Confira a conexão e abra o histórico novamente.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda",
+    "close": "Fechar",
+    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
+    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
+    "download": "Baixar HTML para uso offline",
+    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
+    "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
+    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
+    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
+    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
+    "feedback": "Relatar problema / sugestão / ideia",
+    "viewMoreApps": "Ver mais apps de TaiOne ↗",
+    "clear": "Limpar",
+    "checkUpdate": "Verificar e instalar atualizações",
+    "checking": "Verificando…",
+    "latest": "Você já tem a versão mais recente.",
+    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
+    "appTitle": "Cron Craft",
+    "exprLabel": "Cron expression (5 fields)",
+    "copy": "Copy",
+    "share": "Share link",
+    "reset": "Reset",
+    "copyRuns": "Copy next 10 runs",
+    "timezone": "Timezone",
+    "localTz": "Local",
+    "builderTitle": "Visual builder",
+    "nextRunsTitle": "Next 10 runs",
+    "fieldTabsLabel": "Cron fields",
+    "modeLabel": "Schedule mode",
+    "presetsLabel": "Common schedules",
+    "fieldMinute": "Minute",
+    "fieldHour": "Hour",
+    "fieldDom": "Day",
+    "fieldMonth": "Month",
+    "fieldDow": "Weekday",
+    "preset_every5m": "Every 5m",
+    "preset_hourly": "Hourly",
+    "preset_daily9": "Daily 09:00",
+    "preset_weekdays9": "Weekdays 09:00",
+    "preset_weeklyMon": "Mon 09:00",
+    "preset_monthly1": "Monthly 1st",
+    "modeEvery": "Every",
+    "modeStep": "Interval",
+    "modeRange": "Range",
+    "modeSpecific": "Specific",
+    "modeCustom": "Custom",
+    "everyHint": "Runs on every valid {f} value (*).",
+    "stepEvery": "Every",
+    "stepStart": "Starting at",
+    "stepDec": "Decrease interval",
+    "stepInc": "Increase interval",
+    "rangeFrom": "From",
+    "rangeTo": "To",
+    "specificHint": "{n} selected. Leave empty to match all (*).",
+    "selectAll": "Match all (*)",
+    "customHint": "This field uses a combined syntax (such as a range with a step). Switch to the value grid to rebuild it with taps.",
+    "switchToSpecific": "Edit as value grid",
+    "runsFoot": "DST spring-forward gaps are skipped; repeated fall-back minutes run once. Calculations stay 100% local.",
+    "runsInvalid": "Fix the cron expression above to preview upcoming run times.",
+    "runsImpossible": "No matching date exists for this expression.",
+    "runsEmpty": "No runs found within the next 40 years.",
+    "cadenceNone": "No runs",
+    "cadencePerDay": "~{n}/day",
+    "cadencePerMonth": "~{n}/mo",
+    "cadencePerYear": "~{n}/yr",
+    "copiedExpr": "Expression copied.",
+    "copiedRuns": "Next 10 runs copied.",
+    "copiedShare": "Share link copied.",
+    "copyFailed": "Copy failed — select and copy manually.",
+    "alreadyDefault": "Already at the default schedule.",
+    "resetDone": "Reset to default (weekdays 09:00).",
+    "errEmpty": "Enter a 5-field cron expression (minute hour day month weekday).",
+    "errSixFields": "Detected 6 fields. Standard cron here uses 5 fields (no seconds column).",
+    "errSevenFields": "Detected 7 fields (Quartz-style). Standard cron here uses 5 fields (minute hour day month weekday).",
+    "errFieldCount": "Expected 5 fields, got {n}. Format: minute hour day month weekday.",
+    "errUnknownAlias": "Unknown alias {v}. Supported: @yearly, @monthly, @weekly, @daily, @hourly.",
+    "errInvertedRange": "Invalid range in {f}: {v} (start is greater than end).",
+    "errStep": "Invalid interval step in {f}: {v}.",
+    "errFieldSyntax": "Invalid value in {f}: {v}.",
+    "errGeneric": "Could not parse this cron expression.",
+    "warnEveryMinute": "High frequency alert: runs every minute (~1,440 times/day, ~43,200/month). Double-check API and billing limits.",
+    "warnHighFreq": "High frequency alert: runs ~{n} times/day. Confirm expected compute and billing costs.",
+    "warnDomDowOr": "Classic cron pitfall: when both Day and Weekday are set, POSIX cron matches either one (OR, not AND).",
+    "warnImpossibleDate": "Impossible calendar date: this month and day combination never exists.",
+    "warnLeapDay": "Leap day schedule: only runs on February 29 (every 4 years).",
+    "warnSundaySeven": "Weekday 7 was normalized to 0 (Sunday).",
+    "warnStepOne": "Step /1 behaves the same as * (every value).",
+    "warnAliasExpanded": "Alias expanded: {v}",
+    "betaNote": "Beta (v001): Full English and Traditional Chinese UI. Other languages currently fall back to English for cron labels while Help keeps all 18 languages.",
+    "privacyNote": "100% local & private: expressions and timezones stay in your browser. Zero uploads, zero external CDNs.",
+    "cronTips": "Tip: Standard cron has 5 fields — minute (0–59), hour (0–23), day of month (1–31), month (1–12 or JAN–DEC), and weekday (0–6 or SUN–SAT, 7 = Sun)."
+  },
+  "fr": {
+    "name": "Français",
+    "pastTitle": "Historique des versions",
+    "pastCurrent": "Version actuelle",
+    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
+    "openPast": "Ouvrir",
+    "savePast": "Télécharger",
+    "pastAll": "Voir toutes les versions",
+    "pastLoading": "Chargement…",
+    "pastEmpty": "Aucune version antérieure disponible.",
+    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique.",
+    "language": "Langue",
+    "auto": "Automatique",
+    "help": "Aide",
+    "close": "Fermer",
+    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
+    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
+    "download": "Télécharger le fichier HTML hors ligne",
+    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
+    "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.",
+    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
+    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
+    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
+    "feedback": "Signaler un bug / suggestion / idée",
+    "viewMoreApps": "Plus d'apps TaiOne ↗",
+    "clear": "Effacer",
+    "checkUpdate": "Rechercher et installer les mises à jour",
+    "checking": "Vérification…",
+    "latest": "La version est à jour.",
+    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez.",
+    "appTitle": "Cron Craft",
+    "exprLabel": "Cron expression (5 fields)",
+    "copy": "Copy",
+    "share": "Share link",
+    "reset": "Reset",
+    "copyRuns": "Copy next 10 runs",
+    "timezone": "Timezone",
+    "localTz": "Local",
+    "builderTitle": "Visual builder",
+    "nextRunsTitle": "Next 10 runs",
+    "fieldTabsLabel": "Cron fields",
+    "modeLabel": "Schedule mode",
+    "presetsLabel": "Common schedules",
+    "fieldMinute": "Minute",
+    "fieldHour": "Hour",
+    "fieldDom": "Day",
+    "fieldMonth": "Month",
+    "fieldDow": "Weekday",
+    "preset_every5m": "Every 5m",
+    "preset_hourly": "Hourly",
+    "preset_daily9": "Daily 09:00",
+    "preset_weekdays9": "Weekdays 09:00",
+    "preset_weeklyMon": "Mon 09:00",
+    "preset_monthly1": "Monthly 1st",
+    "modeEvery": "Every",
+    "modeStep": "Interval",
+    "modeRange": "Range",
+    "modeSpecific": "Specific",
+    "modeCustom": "Custom",
+    "everyHint": "Runs on every valid {f} value (*).",
+    "stepEvery": "Every",
+    "stepStart": "Starting at",
+    "stepDec": "Decrease interval",
+    "stepInc": "Increase interval",
+    "rangeFrom": "From",
+    "rangeTo": "To",
+    "specificHint": "{n} selected. Leave empty to match all (*).",
+    "selectAll": "Match all (*)",
+    "customHint": "This field uses a combined syntax (such as a range with a step). Switch to the value grid to rebuild it with taps.",
+    "switchToSpecific": "Edit as value grid",
+    "runsFoot": "DST spring-forward gaps are skipped; repeated fall-back minutes run once. Calculations stay 100% local.",
+    "runsInvalid": "Fix the cron expression above to preview upcoming run times.",
+    "runsImpossible": "No matching date exists for this expression.",
+    "runsEmpty": "No runs found within the next 40 years.",
+    "cadenceNone": "No runs",
+    "cadencePerDay": "~{n}/day",
+    "cadencePerMonth": "~{n}/mo",
+    "cadencePerYear": "~{n}/yr",
+    "copiedExpr": "Expression copied.",
+    "copiedRuns": "Next 10 runs copied.",
+    "copiedShare": "Share link copied.",
+    "copyFailed": "Copy failed — select and copy manually.",
+    "alreadyDefault": "Already at the default schedule.",
+    "resetDone": "Reset to default (weekdays 09:00).",
+    "errEmpty": "Enter a 5-field cron expression (minute hour day month weekday).",
+    "errSixFields": "Detected 6 fields. Standard cron here uses 5 fields (no seconds column).",
+    "errSevenFields": "Detected 7 fields (Quartz-style). Standard cron here uses 5 fields (minute hour day month weekday).",
+    "errFieldCount": "Expected 5 fields, got {n}. Format: minute hour day month weekday.",
+    "errUnknownAlias": "Unknown alias {v}. Supported: @yearly, @monthly, @weekly, @daily, @hourly.",
+    "errInvertedRange": "Invalid range in {f}: {v} (start is greater than end).",
+    "errStep": "Invalid interval step in {f}: {v}.",
+    "errFieldSyntax": "Invalid value in {f}: {v}.",
+    "errGeneric": "Could not parse this cron expression.",
+    "warnEveryMinute": "High frequency alert: runs every minute (~1,440 times/day, ~43,200/month). Double-check API and billing limits.",
+    "warnHighFreq": "High frequency alert: runs ~{n} times/day. Confirm expected compute and billing costs.",
+    "warnDomDowOr": "Classic cron pitfall: when both Day and Weekday are set, POSIX cron matches either one (OR, not AND).",
+    "warnImpossibleDate": "Impossible calendar date: this month and day combination never exists.",
+    "warnLeapDay": "Leap day schedule: only runs on February 29 (every 4 years).",
+    "warnSundaySeven": "Weekday 7 was normalized to 0 (Sunday).",
+    "warnStepOne": "Step /1 behaves the same as * (every value).",
+    "warnAliasExpanded": "Alias expanded: {v}",
+    "betaNote": "Beta (v001): Full English and Traditional Chinese UI. Other languages currently fall back to English for cron labels while Help keeps all 18 languages.",
+    "privacyNote": "100% local & private: expressions and timezones stay in your browser. Zero uploads, zero external CDNs.",
+    "cronTips": "Tip: Standard cron has 5 fields — minute (0–59), hour (0–23), day of month (1–31), month (1–12 or JAN–DEC), and weekday (0–6 or SUN–SAT, 7 = Sun)."
+  },
+  "de": {
+    "name": "Deutsch",
+    "pastTitle": "Versionsverlauf",
+    "pastCurrent": "Aktuelle Version",
+    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
+    "openPast": "Öffnen",
+    "savePast": "Herunterladen",
+    "pastAll": "Alle Versionen anzeigen",
+    "pastLoading": "Wird geladen…",
+    "pastEmpty": "Keine älteren Versionen verfügbar.",
+    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut.",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Hilfe",
+    "close": "Schließen",
+    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
+    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
+    "download": "HTML für die Offline-Nutzung laden",
+    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
+    "updates": "Zum Aktualisieren der installierten App „Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.",
+    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
+    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
+    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
+    "feedback": "Problem melden / Vorschlag / Wunsch",
+    "viewMoreApps": "Weitere Apps von TaiOne ↗",
+    "clear": "Löschen",
+    "checkUpdate": "Updates suchen und installieren",
+    "checking": "Suche läuft…",
+    "latest": "Die Version ist aktuell.",
+    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
+    "appTitle": "Cron Craft",
+    "exprLabel": "Cron expression (5 fields)",
+    "copy": "Copy",
+    "share": "Share link",
+    "reset": "Reset",
+    "copyRuns": "Copy next 10 runs",
+    "timezone": "Timezone",
+    "localTz": "Local",
+    "builderTitle": "Visual builder",
+    "nextRunsTitle": "Next 10 runs",
+    "fieldTabsLabel": "Cron fields",
+    "modeLabel": "Schedule mode",
+    "presetsLabel": "Common schedules",
+    "fieldMinute": "Minute",
+    "fieldHour": "Hour",
+    "fieldDom": "Day",
+    "fieldMonth": "Month",
+    "fieldDow": "Weekday",
+    "preset_every5m": "Every 5m",
+    "preset_hourly": "Hourly",
+    "preset_daily9": "Daily 09:00",
+    "preset_weekdays9": "Weekdays 09:00",
+    "preset_weeklyMon": "Mon 09:00",
+    "preset_monthly1": "Monthly 1st",
+    "modeEvery": "Every",
+    "modeStep": "Interval",
+    "modeRange": "Range",
+    "modeSpecific": "Specific",
+    "modeCustom": "Custom",
+    "everyHint": "Runs on every valid {f} value (*).",
+    "stepEvery": "Every",
+    "stepStart": "Starting at",
+    "stepDec": "Decrease interval",
+    "stepInc": "Increase interval",
+    "rangeFrom": "From",
+    "rangeTo": "To",
+    "specificHint": "{n} selected. Leave empty to match all (*).",
+    "selectAll": "Match all (*)",
+    "customHint": "This field uses a combined syntax (such as a range with a step). Switch to the value grid to rebuild it with taps.",
+    "switchToSpecific": "Edit as value grid",
+    "runsFoot": "DST spring-forward gaps are skipped; repeated fall-back minutes run once. Calculations stay 100% local.",
+    "runsInvalid": "Fix the cron expression above to preview upcoming run times.",
+    "runsImpossible": "No matching date exists for this expression.",
+    "runsEmpty": "No runs found within the next 40 years.",
+    "cadenceNone": "No runs",
+    "cadencePerDay": "~{n}/day",
+    "cadencePerMonth": "~{n}/mo",
+    "cadencePerYear": "~{n}/yr",
+    "copiedExpr": "Expression copied.",
+    "copiedRuns": "Next 10 runs copied.",
+    "copiedShare": "Share link copied.",
+    "copyFailed": "Copy failed — select and copy manually.",
+    "alreadyDefault": "Already at the default schedule.",
+    "resetDone": "Reset to default (weekdays 09:00).",
+    "errEmpty": "Enter a 5-field cron expression (minute hour day month weekday).",
+    "errSixFields": "Detected 6 fields. Standard cron here uses 5 fields (no seconds column).",
+    "errSevenFields": "Detected 7 fields (Quartz-style). Standard cron here uses 5 fields (minute hour day month weekday).",
+    "errFieldCount": "Expected 5 fields, got {n}. Format: minute hour day month weekday.",
+    "errUnknownAlias": "Unknown alias {v}. Supported: @yearly, @monthly, @weekly, @daily, @hourly.",
+    "errInvertedRange": "Invalid range in {f}: {v} (start is greater than end).",
+    "errStep": "Invalid interval step in {f}: {v}.",
+    "errFieldSyntax": "Invalid value in {f}: {v}.",
+    "errGeneric": "Could not parse this cron expression.",
+    "warnEveryMinute": "High frequency alert: runs every minute (~1,440 times/day, ~43,200/month). Double-check API and billing limits.",
+    "warnHighFreq": "High frequency alert: runs ~{n} times/day. Confirm expected compute and billing costs.",
+    "warnDomDowOr": "Classic cron pitfall: when both Day and Weekday are set, POSIX cron matches either one (OR, not AND).",
+    "warnImpossibleDate": "Impossible calendar date: this month and day combination never exists.",
+    "warnLeapDay": "Leap day schedule: only runs on February 29 (every 4 years).",
+    "warnSundaySeven": "Weekday 7 was normalized to 0 (Sunday).",
+    "warnStepOne": "Step /1 behaves the same as * (every value).",
+    "warnAliasExpanded": "Alias expanded: {v}",
+    "betaNote": "Beta (v001): Full English and Traditional Chinese UI. Other languages currently fall back to English for cron labels while Help keeps all 18 languages.",
+    "privacyNote": "100% local & private: expressions and timezones stay in your browser. Zero uploads, zero external CDNs.",
+    "cronTips": "Tip: Standard cron has 5 fields — minute (0–59), hour (0–23), day of month (1–31), month (1–12 or JAN–DEC), and weekday (0–6 or SUN–SAT, 7 = Sun)."
+  },
+  "it": {
+    "name": "Italiano",
+    "pastTitle": "Cronologia versioni",
+    "pastCurrent": "Versione attuale",
+    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
+    "openPast": "Apri",
+    "savePast": "Scarica",
+    "pastAll": "Mostra tutte le versioni",
+    "pastLoading": "Caricamento…",
+    "pastEmpty": "Nessuna versione precedente disponibile.",
+    "pastUnavailable": "Controlla la connessione e riapri la cronologia.",
+    "language": "Lingua",
+    "auto": "Automatica",
+    "help": "Guida",
+    "close": "Chiudi",
+    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
+    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
+    "download": "Scarica HTML per l’uso offline",
+    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
+    "updates": "Per aggiornare l’app installata, seleziona «Cerca e installa aggiornamenti». La nuova versione sarà attiva alla prossima apertura.",
+    "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
+    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
+    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
+    "feedback": "Segnala problema / suggerimento / idea",
+    "viewMoreApps": "Altre app di TaiOne ↗",
+    "clear": "Azzera",
+    "checkUpdate": "Cerca e installa aggiornamenti",
+    "checking": "Verifica in corso…",
+    "latest": "Hai già la versione più recente.",
+    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova.",
+    "appTitle": "Cron Craft",
+    "exprLabel": "Cron expression (5 fields)",
+    "copy": "Copy",
+    "share": "Share link",
+    "reset": "Reset",
+    "copyRuns": "Copy next 10 runs",
+    "timezone": "Timezone",
+    "localTz": "Local",
+    "builderTitle": "Visual builder",
+    "nextRunsTitle": "Next 10 runs",
+    "fieldTabsLabel": "Cron fields",
+    "modeLabel": "Schedule mode",
+    "presetsLabel": "Common schedules",
+    "fieldMinute": "Minute",
+    "fieldHour": "Hour",
+    "fieldDom": "Day",
+    "fieldMonth": "Month",
+    "fieldDow": "Weekday",
+    "preset_every5m": "Every 5m",
+    "preset_hourly": "Hourly",
+    "preset_daily9": "Daily 09:00",
+    "preset_weekdays9": "Weekdays 09:00",
+    "preset_weeklyMon": "Mon 09:00",
+    "preset_monthly1": "Monthly 1st",
+    "modeEvery": "Every",
+    "modeStep": "Interval",
+    "modeRange": "Range",
+    "modeSpecific": "Specific",
+    "modeCustom": "Custom",
+    "everyHint": "Runs on every valid {f} value (*).",
+    "stepEvery": "Every",
+    "stepStart": "Starting at",
+    "stepDec": "Decrease interval",
+    "stepInc": "Increase interval",
+    "rangeFrom": "From",
+    "rangeTo": "To",
+    "specificHint": "{n} selected. Leave empty to match all (*).",
+    "selectAll": "Match all (*)",
+    "customHint": "This field uses a combined syntax (such as a range with a step). Switch to the value grid to rebuild it with taps.",
+    "switchToSpecific": "Edit as value grid",
+    "runsFoot": "DST spring-forward gaps are skipped; repeated fall-back minutes run once. Calculations stay 100% local.",
+    "runsInvalid": "Fix the cron expression above to preview upcoming run times.",
+    "runsImpossible": "No matching date exists for this expression.",
+    "runsEmpty": "No runs found within the next 40 years.",
+    "cadenceNone": "No runs",
+    "cadencePerDay": "~{n}/day",
+    "cadencePerMonth": "~{n}/mo",
+    "cadencePerYear": "~{n}/yr",
+    "copiedExpr": "Expression copied.",
+    "copiedRuns": "Next 10 runs copied.",
+    "copiedShare": "Share link copied.",
+    "copyFailed": "Copy failed — select and copy manually.",
+    "alreadyDefault": "Already at the default schedule.",
+    "resetDone": "Reset to default (weekdays 09:00).",
+    "errEmpty": "Enter a 5-field cron expression (minute hour day month weekday).",
+    "errSixFields": "Detected 6 fields. Standard cron here uses 5 fields (no seconds column).",
+    "errSevenFields": "Detected 7 fields (Quartz-style). Standard cron here uses 5 fields (minute hour day month weekday).",
+    "errFieldCount": "Expected 5 fields, got {n}. Format: minute hour day month weekday.",
+    "errUnknownAlias": "Unknown alias {v}. Supported: @yearly, @monthly, @weekly, @daily, @hourly.",
+    "errInvertedRange": "Invalid range in {f}: {v} (start is greater than end).",
+    "errStep": "Invalid interval step in {f}: {v}.",
+    "errFieldSyntax": "Invalid value in {f}: {v}.",
+    "errGeneric": "Could not parse this cron expression.",
+    "warnEveryMinute": "High frequency alert: runs every minute (~1,440 times/day, ~43,200/month). Double-check API and billing limits.",
+    "warnHighFreq": "High frequency alert: runs ~{n} times/day. Confirm expected compute and billing costs.",
+    "warnDomDowOr": "Classic cron pitfall: when both Day and Weekday are set, POSIX cron matches either one (OR, not AND).",
+    "warnImpossibleDate": "Impossible calendar date: this month and day combination never exists.",
+    "warnLeapDay": "Leap day schedule: only runs on February 29 (every 4 years).",
+    "warnSundaySeven": "Weekday 7 was normalized to 0 (Sunday).",
+    "warnStepOne": "Step /1 behaves the same as * (every value).",
+    "warnAliasExpanded": "Alias expanded: {v}",
+    "betaNote": "Beta (v001): Full English and Traditional Chinese UI. Other languages currently fall back to English for cron labels while Help keeps all 18 languages.",
+    "privacyNote": "100% local & private: expressions and timezones stay in your browser. Zero uploads, zero external CDNs.",
+    "cronTips": "Tip: Standard cron has 5 fields — minute (0–59), hour (0–23), day of month (1–31), month (1–12 or JAN–DEC), and weekday (0–6 or SUN–SAT, 7 = Sun)."
+  },
+  "ru": {
+    "name": "Русский",
+    "pastTitle": "История версий",
+    "pastCurrent": "Текущая версия",
+    "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
+    "openPast": "Открыть",
+    "savePast": "Скачать",
+    "pastAll": "Все версии",
+    "pastLoading": "Загрузка…",
+    "pastEmpty": "Нет доступных предыдущих версий.",
+    "pastUnavailable": "Проверьте подключение и снова откройте историю версий.",
+    "language": "Язык",
+    "auto": "Автоматически",
+    "help": "Справка",
+    "close": "Закрыть",
+    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
+    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
+    "download": "Скачать HTML для работы офлайн",
+    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
+    "updates": "Чтобы обновить установленное приложение, нажмите «Проверить и установить обновления». Новая версия откроется при следующем запуске.",
+    "downloadHelp": "Сохраните текущую версию в автономный HTML-файл. Скачивание не обновляет установленное приложение. После обновления скачайте файл снова.",
+    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
+    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
+    "feedback": "Сообщить о проблеме / идея / пожелание",
+    "viewMoreApps": "Другие приложения TaiOne ↗",
+    "clear": "Сброс",
+    "checkUpdate": "Проверить и установить обновления",
+    "checking": "Проверка…",
+    "latest": "У вас последняя версия.",
+    "updated": "Новая версия будет доступна при следующем запуске.",
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку.",
+    "appTitle": "Cron Craft",
+    "exprLabel": "Cron expression (5 fields)",
+    "copy": "Copy",
+    "share": "Share link",
+    "reset": "Reset",
+    "copyRuns": "Copy next 10 runs",
+    "timezone": "Timezone",
+    "localTz": "Local",
+    "builderTitle": "Visual builder",
+    "nextRunsTitle": "Next 10 runs",
+    "fieldTabsLabel": "Cron fields",
+    "modeLabel": "Schedule mode",
+    "presetsLabel": "Common schedules",
+    "fieldMinute": "Minute",
+    "fieldHour": "Hour",
+    "fieldDom": "Day",
+    "fieldMonth": "Month",
+    "fieldDow": "Weekday",
+    "preset_every5m": "Every 5m",
+    "preset_hourly": "Hourly",
+    "preset_daily9": "Daily 09:00",
+    "preset_weekdays9": "Weekdays 09:00",
+    "preset_weeklyMon": "Mon 09:00",
+    "preset_monthly1": "Monthly 1st",
+    "modeEvery": "Every",
+    "modeStep": "Interval",
+    "modeRange": "Range",
+    "modeSpecific": "Specific",
+    "modeCustom": "Custom",
+    "everyHint": "Runs on every valid {f} value (*).",
+    "stepEvery": "Every",
+    "stepStart": "Starting at",
+    "stepDec": "Decrease interval",
+    "stepInc": "Increase interval",
+    "rangeFrom": "From",
+    "rangeTo": "To",
+    "specificHint": "{n} selected. Leave empty to match all (*).",
+    "selectAll": "Match all (*)",
+    "customHint": "This field uses a combined syntax (such as a range with a step). Switch to the value grid to rebuild it with taps.",
+    "switchToSpecific": "Edit as value grid",
+    "runsFoot": "DST spring-forward gaps are skipped; repeated fall-back minutes run once. Calculations stay 100% local.",
+    "runsInvalid": "Fix the cron expression above to preview upcoming run times.",
+    "runsImpossible": "No matching date exists for this expression.",
+    "runsEmpty": "No runs found within the next 40 years.",
+    "cadenceNone": "No runs",
+    "cadencePerDay": "~{n}/day",
+    "cadencePerMonth": "~{n}/mo",
+    "cadencePerYear": "~{n}/yr",
+    "copiedExpr": "Expression copied.",
+    "copiedRuns": "Next 10 runs copied.",
+    "copiedShare": "Share link copied.",
+    "copyFailed": "Copy failed — select and copy manually.",
+    "alreadyDefault": "Already at the default schedule.",
+    "resetDone": "Reset to default (weekdays 09:00).",
+    "errEmpty": "Enter a 5-field cron expression (minute hour day month weekday).",
+    "errSixFields": "Detected 6 fields. Standard cron here uses 5 fields (no seconds column).",
+    "errSevenFields": "Detected 7 fields (Quartz-style). Standard cron here uses 5 fields (minute hour day month weekday).",
+    "errFieldCount": "Expected 5 fields, got {n}. Format: minute hour day month weekday.",
+    "errUnknownAlias": "Unknown alias {v}. Supported: @yearly, @monthly, @weekly, @daily, @hourly.",
+    "errInvertedRange": "Invalid range in {f}: {v} (start is greater than end).",
+    "errStep": "Invalid interval step in {f}: {v}.",
+    "errFieldSyntax": "Invalid value in {f}: {v}.",
+    "errGeneric": "Could not parse this cron expression.",
+    "warnEveryMinute": "High frequency alert: runs every minute (~1,440 times/day, ~43,200/month). Double-check API and billing limits.",
+    "warnHighFreq": "High frequency alert: runs ~{n} times/day. Confirm expected compute and billing costs.",
+    "warnDomDowOr": "Classic cron pitfall: when both Day and Weekday are set, POSIX cron matches either one (OR, not AND).",
+    "warnImpossibleDate": "Impossible calendar date: this month and day combination never exists.",
+    "warnLeapDay": "Leap day schedule: only runs on February 29 (every 4 years).",
+    "warnSundaySeven": "Weekday 7 was normalized to 0 (Sunday).",
+    "warnStepOne": "Step /1 behaves the same as * (every value).",
+    "warnAliasExpanded": "Alias expanded: {v}",
+    "betaNote": "Beta (v001): Full English and Traditional Chinese UI. Other languages currently fall back to English for cron labels while Help keeps all 18 languages.",
+    "privacyNote": "100% local & private: expressions and timezones stay in your browser. Zero uploads, zero external CDNs.",
+    "cronTips": "Tip: Standard cron has 5 fields — minute (0–59), hour (0–23), day of month (1–31), month (1–12 or JAN–DEC), and weekday (0–6 or SUN–SAT, 7 = Sun)."
+  },
+  "tr": {
+    "name": "Türkçe",
+    "pastTitle": "Sürüm geçmişi",
+    "pastCurrent": "Geçerli sürüm",
+    "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
+    "openPast": "Aç",
+    "savePast": "İndir",
+    "pastAll": "Tüm sürümleri göster",
+    "pastLoading": "Yükleniyor…",
+    "pastEmpty": "Önceki sürüm yok.",
+    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın.",
+    "language": "Dil",
+    "auto": "Otomatik",
+    "help": "Yardım",
+    "close": "Kapat",
+    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
+    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
+    "download": "Çevrimdışı HTML dosyasını indir",
+    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
+    "updates": "Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle” seçeneğine dokunun. Yeni sürüm bir sonraki açılışta etkinleşir.",
+    "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulama güncellenmez. Güncellemeden sonra dosyayı yeniden indirin.",
+    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
+    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
+    "feedback": "Sorun bildir / öneri / yeni uygulama isteği",
+    "viewMoreApps": "TaiOne uygulamaları ↗",
+    "clear": "Sıfırla",
+    "checkUpdate": "Güncellemeleri denetle ve yükle",
+    "checking": "Kontrol ediliyor…",
+    "latest": "Sürüm güncel.",
+    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin.",
+    "appTitle": "Cron Craft",
+    "exprLabel": "Cron expression (5 fields)",
+    "copy": "Copy",
+    "share": "Share link",
+    "reset": "Reset",
+    "copyRuns": "Copy next 10 runs",
+    "timezone": "Timezone",
+    "localTz": "Local",
+    "builderTitle": "Visual builder",
+    "nextRunsTitle": "Next 10 runs",
+    "fieldTabsLabel": "Cron fields",
+    "modeLabel": "Schedule mode",
+    "presetsLabel": "Common schedules",
+    "fieldMinute": "Minute",
+    "fieldHour": "Hour",
+    "fieldDom": "Day",
+    "fieldMonth": "Month",
+    "fieldDow": "Weekday",
+    "preset_every5m": "Every 5m",
+    "preset_hourly": "Hourly",
+    "preset_daily9": "Daily 09:00",
+    "preset_weekdays9": "Weekdays 09:00",
+    "preset_weeklyMon": "Mon 09:00",
+    "preset_monthly1": "Monthly 1st",
+    "modeEvery": "Every",
+    "modeStep": "Interval",
+    "modeRange": "Range",
+    "modeSpecific": "Specific",
+    "modeCustom": "Custom",
+    "everyHint": "Runs on every valid {f} value (*).",
+    "stepEvery": "Every",
+    "stepStart": "Starting at",
+    "stepDec": "Decrease interval",
+    "stepInc": "Increase interval",
+    "rangeFrom": "From",
+    "rangeTo": "To",
+    "specificHint": "{n} selected. Leave empty to match all (*).",
+    "selectAll": "Match all (*)",
+    "customHint": "This field uses a combined syntax (such as a range with a step). Switch to the value grid to rebuild it with taps.",
+    "switchToSpecific": "Edit as value grid",
+    "runsFoot": "DST spring-forward gaps are skipped; repeated fall-back minutes run once. Calculations stay 100% local.",
+    "runsInvalid": "Fix the cron expression above to preview upcoming run times.",
+    "runsImpossible": "No matching date exists for this expression.",
+    "runsEmpty": "No runs found within the next 40 years.",
+    "cadenceNone": "No runs",
+    "cadencePerDay": "~{n}/day",
+    "cadencePerMonth": "~{n}/mo",
+    "cadencePerYear": "~{n}/yr",
+    "copiedExpr": "Expression copied.",
+    "copiedRuns": "Next 10 runs copied.",
+    "copiedShare": "Share link copied.",
+    "copyFailed": "Copy failed — select and copy manually.",
+    "alreadyDefault": "Already at the default schedule.",
+    "resetDone": "Reset to default (weekdays 09:00).",
+    "errEmpty": "Enter a 5-field cron expression (minute hour day month weekday).",
+    "errSixFields": "Detected 6 fields. Standard cron here uses 5 fields (no seconds column).",
+    "errSevenFields": "Detected 7 fields (Quartz-style). Standard cron here uses 5 fields (minute hour day month weekday).",
+    "errFieldCount": "Expected 5 fields, got {n}. Format: minute hour day month weekday.",
+    "errUnknownAlias": "Unknown alias {v}. Supported: @yearly, @monthly, @weekly, @daily, @hourly.",
+    "errInvertedRange": "Invalid range in {f}: {v} (start is greater than end).",
+    "errStep": "Invalid interval step in {f}: {v}.",
+    "errFieldSyntax": "Invalid value in {f}: {v}.",
+    "errGeneric": "Could not parse this cron expression.",
+    "warnEveryMinute": "High frequency alert: runs every minute (~1,440 times/day, ~43,200/month). Double-check API and billing limits.",
+    "warnHighFreq": "High frequency alert: runs ~{n} times/day. Confirm expected compute and billing costs.",
+    "warnDomDowOr": "Classic cron pitfall: when both Day and Weekday are set, POSIX cron matches either one (OR, not AND).",
+    "warnImpossibleDate": "Impossible calendar date: this month and day combination never exists.",
+    "warnLeapDay": "Leap day schedule: only runs on February 29 (every 4 years).",
+    "warnSundaySeven": "Weekday 7 was normalized to 0 (Sunday).",
+    "warnStepOne": "Step /1 behaves the same as * (every value).",
+    "warnAliasExpanded": "Alias expanded: {v}",
+    "betaNote": "Beta (v001): Full English and Traditional Chinese UI. Other languages currently fall back to English for cron labels while Help keeps all 18 languages.",
+    "privacyNote": "100% local & private: expressions and timezones stay in your browser. Zero uploads, zero external CDNs.",
+    "cronTips": "Tip: Standard cron has 5 fields — minute (0–59), hour (0–23), day of month (1–31), month (1–12 or JAN–DEC), and weekday (0–6 or SUN–SAT, 7 = Sun)."
+  },
+  "ar": {
+    "name": "العربية",
+    "pastTitle": "سجل الإصدارات",
+    "pastCurrent": "الإصدار الحالي",
+    "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
+    "openPast": "فتح",
+    "savePast": "تنزيل",
+    "pastAll": "عرض كل الإصدارات",
+    "pastLoading": "جارٍ التحميل…",
+    "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
+    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا.",
+    "language": "اللغة",
+    "auto": "تلقائي",
+    "help": "المساعدة",
+    "close": "إغلاق",
+    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
+    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
+    "download": "تنزيل ملف HTML للعمل دون اتصال",
+    "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
+    "updates": "لتحديث التطبيق المثبّت، اختر «التحقق من التحديثات وتثبيتها». يسري التحديث عند فتح التطبيق مجددًا.",
+    "downloadHelp": "احفظ الإصدار الحالي كملف HTML للاستخدام دون اتصال. لا يؤدي التنزيل إلى تحديث التطبيق المثبّت. نزّل الملف مجددًا بعد التحديث.",
+    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
+    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
+    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية",
+    "viewMoreApps": "المزيد من تطبيقات TaiOne ↗",
+    "clear": "مسح",
+    "checkUpdate": "التحقق من التحديثات وتثبيتها",
+    "checking": "جارٍ التحقّق…",
+    "latest": "لديك أحدث إصدار.",
+    "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا.",
+    "appTitle": "Cron Craft",
+    "exprLabel": "Cron expression (5 fields)",
+    "copy": "Copy",
+    "share": "Share link",
+    "reset": "Reset",
+    "copyRuns": "Copy next 10 runs",
+    "timezone": "Timezone",
+    "localTz": "Local",
+    "builderTitle": "Visual builder",
+    "nextRunsTitle": "Next 10 runs",
+    "fieldTabsLabel": "Cron fields",
+    "modeLabel": "Schedule mode",
+    "presetsLabel": "Common schedules",
+    "fieldMinute": "Minute",
+    "fieldHour": "Hour",
+    "fieldDom": "Day",
+    "fieldMonth": "Month",
+    "fieldDow": "Weekday",
+    "preset_every5m": "Every 5m",
+    "preset_hourly": "Hourly",
+    "preset_daily9": "Daily 09:00",
+    "preset_weekdays9": "Weekdays 09:00",
+    "preset_weeklyMon": "Mon 09:00",
+    "preset_monthly1": "Monthly 1st",
+    "modeEvery": "Every",
+    "modeStep": "Interval",
+    "modeRange": "Range",
+    "modeSpecific": "Specific",
+    "modeCustom": "Custom",
+    "everyHint": "Runs on every valid {f} value (*).",
+    "stepEvery": "Every",
+    "stepStart": "Starting at",
+    "stepDec": "Decrease interval",
+    "stepInc": "Increase interval",
+    "rangeFrom": "From",
+    "rangeTo": "To",
+    "specificHint": "{n} selected. Leave empty to match all (*).",
+    "selectAll": "Match all (*)",
+    "customHint": "This field uses a combined syntax (such as a range with a step). Switch to the value grid to rebuild it with taps.",
+    "switchToSpecific": "Edit as value grid",
+    "runsFoot": "DST spring-forward gaps are skipped; repeated fall-back minutes run once. Calculations stay 100% local.",
+    "runsInvalid": "Fix the cron expression above to preview upcoming run times.",
+    "runsImpossible": "No matching date exists for this expression.",
+    "runsEmpty": "No runs found within the next 40 years.",
+    "cadenceNone": "No runs",
+    "cadencePerDay": "~{n}/day",
+    "cadencePerMonth": "~{n}/mo",
+    "cadencePerYear": "~{n}/yr",
+    "copiedExpr": "Expression copied.",
+    "copiedRuns": "Next 10 runs copied.",
+    "copiedShare": "Share link copied.",
+    "copyFailed": "Copy failed — select and copy manually.",
+    "alreadyDefault": "Already at the default schedule.",
+    "resetDone": "Reset to default (weekdays 09:00).",
+    "errEmpty": "Enter a 5-field cron expression (minute hour day month weekday).",
+    "errSixFields": "Detected 6 fields. Standard cron here uses 5 fields (no seconds column).",
+    "errSevenFields": "Detected 7 fields (Quartz-style). Standard cron here uses 5 fields (minute hour day month weekday).",
+    "errFieldCount": "Expected 5 fields, got {n}. Format: minute hour day month weekday.",
+    "errUnknownAlias": "Unknown alias {v}. Supported: @yearly, @monthly, @weekly, @daily, @hourly.",
+    "errInvertedRange": "Invalid range in {f}: {v} (start is greater than end).",
+    "errStep": "Invalid interval step in {f}: {v}.",
+    "errFieldSyntax": "Invalid value in {f}: {v}.",
+    "errGeneric": "Could not parse this cron expression.",
+    "warnEveryMinute": "High frequency alert: runs every minute (~1,440 times/day, ~43,200/month). Double-check API and billing limits.",
+    "warnHighFreq": "High frequency alert: runs ~{n} times/day. Confirm expected compute and billing costs.",
+    "warnDomDowOr": "Classic cron pitfall: when both Day and Weekday are set, POSIX cron matches either one (OR, not AND).",
+    "warnImpossibleDate": "Impossible calendar date: this month and day combination never exists.",
+    "warnLeapDay": "Leap day schedule: only runs on February 29 (every 4 years).",
+    "warnSundaySeven": "Weekday 7 was normalized to 0 (Sunday).",
+    "warnStepOne": "Step /1 behaves the same as * (every value).",
+    "warnAliasExpanded": "Alias expanded: {v}",
+    "betaNote": "Beta (v001): Full English and Traditional Chinese UI. Other languages currently fall back to English for cron labels while Help keeps all 18 languages.",
+    "privacyNote": "100% local & private: expressions and timezones stay in your browser. Zero uploads, zero external CDNs.",
+    "cronTips": "Tip: Standard cron has 5 fields — minute (0–59), hour (0–23), day of month (1–31), month (1–12 or JAN–DEC), and weekday (0–6 or SUN–SAT, 7 = Sun)."
+  },
+  "hi": {
+    "name": "हिन्दी",
+    "pastTitle": "संस्करण इतिहास",
+    "pastCurrent": "मौजूदा संस्करण",
+    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
+    "openPast": "खोलें",
+    "savePast": "डाउनलोड करें",
+    "pastAll": "सभी संस्करण दिखाएँ",
+    "pastLoading": "लोड हो रहा है…",
+    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
+    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।",
+    "language": "भाषा",
+    "auto": "स्वचालित",
+    "help": "सहायता",
+    "close": "बंद करें",
+    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
+    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
+    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
+    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
+    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
+    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
+    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
+    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
+    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध",
+    "viewMoreApps": "TaiOne के अन्य ऐप ↗",
+    "clear": "रीसेट",
+    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
+    "checking": "जाँच जारी है…",
+    "latest": "आपके पास नवीनतम संस्करण है।",
+    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।",
+    "appTitle": "Cron Craft",
+    "exprLabel": "Cron expression (5 fields)",
+    "copy": "Copy",
+    "share": "Share link",
+    "reset": "Reset",
+    "copyRuns": "Copy next 10 runs",
+    "timezone": "Timezone",
+    "localTz": "Local",
+    "builderTitle": "Visual builder",
+    "nextRunsTitle": "Next 10 runs",
+    "fieldTabsLabel": "Cron fields",
+    "modeLabel": "Schedule mode",
+    "presetsLabel": "Common schedules",
+    "fieldMinute": "Minute",
+    "fieldHour": "Hour",
+    "fieldDom": "Day",
+    "fieldMonth": "Month",
+    "fieldDow": "Weekday",
+    "preset_every5m": "Every 5m",
+    "preset_hourly": "Hourly",
+    "preset_daily9": "Daily 09:00",
+    "preset_weekdays9": "Weekdays 09:00",
+    "preset_weeklyMon": "Mon 09:00",
+    "preset_monthly1": "Monthly 1st",
+    "modeEvery": "Every",
+    "modeStep": "Interval",
+    "modeRange": "Range",
+    "modeSpecific": "Specific",
+    "modeCustom": "Custom",
+    "everyHint": "Runs on every valid {f} value (*).",
+    "stepEvery": "Every",
+    "stepStart": "Starting at",
+    "stepDec": "Decrease interval",
+    "stepInc": "Increase interval",
+    "rangeFrom": "From",
+    "rangeTo": "To",
+    "specificHint": "{n} selected. Leave empty to match all (*).",
+    "selectAll": "Match all (*)",
+    "customHint": "This field uses a combined syntax (such as a range with a step). Switch to the value grid to rebuild it with taps.",
+    "switchToSpecific": "Edit as value grid",
+    "runsFoot": "DST spring-forward gaps are skipped; repeated fall-back minutes run once. Calculations stay 100% local.",
+    "runsInvalid": "Fix the cron expression above to preview upcoming run times.",
+    "runsImpossible": "No matching date exists for this expression.",
+    "runsEmpty": "No runs found within the next 40 years.",
+    "cadenceNone": "No runs",
+    "cadencePerDay": "~{n}/day",
+    "cadencePerMonth": "~{n}/mo",
+    "cadencePerYear": "~{n}/yr",
+    "copiedExpr": "Expression copied.",
+    "copiedRuns": "Next 10 runs copied.",
+    "copiedShare": "Share link copied.",
+    "copyFailed": "Copy failed — select and copy manually.",
+    "alreadyDefault": "Already at the default schedule.",
+    "resetDone": "Reset to default (weekdays 09:00).",
+    "errEmpty": "Enter a 5-field cron expression (minute hour day month weekday).",
+    "errSixFields": "Detected 6 fields. Standard cron here uses 5 fields (no seconds column).",
+    "errSevenFields": "Detected 7 fields (Quartz-style). Standard cron here uses 5 fields (minute hour day month weekday).",
+    "errFieldCount": "Expected 5 fields, got {n}. Format: minute hour day month weekday.",
+    "errUnknownAlias": "Unknown alias {v}. Supported: @yearly, @monthly, @weekly, @daily, @hourly.",
+    "errInvertedRange": "Invalid range in {f}: {v} (start is greater than end).",
+    "errStep": "Invalid interval step in {f}: {v}.",
+    "errFieldSyntax": "Invalid value in {f}: {v}.",
+    "errGeneric": "Could not parse this cron expression.",
+    "warnEveryMinute": "High frequency alert: runs every minute (~1,440 times/day, ~43,200/month). Double-check API and billing limits.",
+    "warnHighFreq": "High frequency alert: runs ~{n} times/day. Confirm expected compute and billing costs.",
+    "warnDomDowOr": "Classic cron pitfall: when both Day and Weekday are set, POSIX cron matches either one (OR, not AND).",
+    "warnImpossibleDate": "Impossible calendar date: this month and day combination never exists.",
+    "warnLeapDay": "Leap day schedule: only runs on February 29 (every 4 years).",
+    "warnSundaySeven": "Weekday 7 was normalized to 0 (Sunday).",
+    "warnStepOne": "Step /1 behaves the same as * (every value).",
+    "warnAliasExpanded": "Alias expanded: {v}",
+    "betaNote": "Beta (v001): Full English and Traditional Chinese UI. Other languages currently fall back to English for cron labels while Help keeps all 18 languages.",
+    "privacyNote": "100% local & private: expressions and timezones stay in your browser. Zero uploads, zero external CDNs.",
+    "cronTips": "Tip: Standard cron has 5 fields — minute (0–59), hour (0–23), day of month (1–31), month (1–12 or JAN–DEC), and weekday (0–6 or SUN–SAT, 7 = Sun)."
+  },
+  "bn": {
+    "name": "বাংলা",
+    "pastTitle": "সংস্করণের ইতিহাস",
+    "pastCurrent": "বর্তমান সংস্করণ",
+    "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
+    "openPast": "খুলুন",
+    "savePast": "ডাউনলোড",
+    "pastAll": "সব সংস্করণ দেখুন",
+    "pastLoading": "লোড হচ্ছে…",
+    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
+    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।",
+    "language": "ভাষা",
+    "auto": "স্বয়ংক্রিয়",
+    "help": "সহায়তা",
+    "close": "বন্ধ করুন",
+    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
+    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
+    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
+    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
+    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট খুঁজুন ও ইনস্টল করুন” বেছে নিন। পরের বার খুললে নতুন সংস্করণ চালু হবে।",
+    "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML ফাইল হিসেবে রাখুন। ডাউনলোড করলে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।",
+    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
+    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
+    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ",
+    "viewMoreApps": "TaiOne-এর আরও অ্যাপ ↗",
+    "clear": "মুছুন",
+    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
+    "checking": "যাচাই চলছে…",
+    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
+    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
+    "appTitle": "Cron Craft",
+    "exprLabel": "Cron expression (5 fields)",
+    "copy": "Copy",
+    "share": "Share link",
+    "reset": "Reset",
+    "copyRuns": "Copy next 10 runs",
+    "timezone": "Timezone",
+    "localTz": "Local",
+    "builderTitle": "Visual builder",
+    "nextRunsTitle": "Next 10 runs",
+    "fieldTabsLabel": "Cron fields",
+    "modeLabel": "Schedule mode",
+    "presetsLabel": "Common schedules",
+    "fieldMinute": "Minute",
+    "fieldHour": "Hour",
+    "fieldDom": "Day",
+    "fieldMonth": "Month",
+    "fieldDow": "Weekday",
+    "preset_every5m": "Every 5m",
+    "preset_hourly": "Hourly",
+    "preset_daily9": "Daily 09:00",
+    "preset_weekdays9": "Weekdays 09:00",
+    "preset_weeklyMon": "Mon 09:00",
+    "preset_monthly1": "Monthly 1st",
+    "modeEvery": "Every",
+    "modeStep": "Interval",
+    "modeRange": "Range",
+    "modeSpecific": "Specific",
+    "modeCustom": "Custom",
+    "everyHint": "Runs on every valid {f} value (*).",
+    "stepEvery": "Every",
+    "stepStart": "Starting at",
+    "stepDec": "Decrease interval",
+    "stepInc": "Increase interval",
+    "rangeFrom": "From",
+    "rangeTo": "To",
+    "specificHint": "{n} selected. Leave empty to match all (*).",
+    "selectAll": "Match all (*)",
+    "customHint": "This field uses a combined syntax (such as a range with a step). Switch to the value grid to rebuild it with taps.",
+    "switchToSpecific": "Edit as value grid",
+    "runsFoot": "DST spring-forward gaps are skipped; repeated fall-back minutes run once. Calculations stay 100% local.",
+    "runsInvalid": "Fix the cron expression above to preview upcoming run times.",
+    "runsImpossible": "No matching date exists for this expression.",
+    "runsEmpty": "No runs found within the next 40 years.",
+    "cadenceNone": "No runs",
+    "cadencePerDay": "~{n}/day",
+    "cadencePerMonth": "~{n}/mo",
+    "cadencePerYear": "~{n}/yr",
+    "copiedExpr": "Expression copied.",
+    "copiedRuns": "Next 10 runs copied.",
+    "copiedShare": "Share link copied.",
+    "copyFailed": "Copy failed — select and copy manually.",
+    "alreadyDefault": "Already at the default schedule.",
+    "resetDone": "Reset to default (weekdays 09:00).",
+    "errEmpty": "Enter a 5-field cron expression (minute hour day month weekday).",
+    "errSixFields": "Detected 6 fields. Standard cron here uses 5 fields (no seconds column).",
+    "errSevenFields": "Detected 7 fields (Quartz-style). Standard cron here uses 5 fields (minute hour day month weekday).",
+    "errFieldCount": "Expected 5 fields, got {n}. Format: minute hour day month weekday.",
+    "errUnknownAlias": "Unknown alias {v}. Supported: @yearly, @monthly, @weekly, @daily, @hourly.",
+    "errInvertedRange": "Invalid range in {f}: {v} (start is greater than end).",
+    "errStep": "Invalid interval step in {f}: {v}.",
+    "errFieldSyntax": "Invalid value in {f}: {v}.",
+    "errGeneric": "Could not parse this cron expression.",
+    "warnEveryMinute": "High frequency alert: runs every minute (~1,440 times/day, ~43,200/month). Double-check API and billing limits.",
+    "warnHighFreq": "High frequency alert: runs ~{n} times/day. Confirm expected compute and billing costs.",
+    "warnDomDowOr": "Classic cron pitfall: when both Day and Weekday are set, POSIX cron matches either one (OR, not AND).",
+    "warnImpossibleDate": "Impossible calendar date: this month and day combination never exists.",
+    "warnLeapDay": "Leap day schedule: only runs on February 29 (every 4 years).",
+    "warnSundaySeven": "Weekday 7 was normalized to 0 (Sunday).",
+    "warnStepOne": "Step /1 behaves the same as * (every value).",
+    "warnAliasExpanded": "Alias expanded: {v}",
+    "betaNote": "Beta (v001): Full English and Traditional Chinese UI. Other languages currently fall back to English for cron labels while Help keeps all 18 languages.",
+    "privacyNote": "100% local & private: expressions and timezones stay in your browser. Zero uploads, zero external CDNs.",
+    "cronTips": "Tip: Standard cron has 5 fields — minute (0–59), hour (0–23), day of month (1–31), month (1–12 or JAN–DEC), and weekday (0–6 or SUN–SAT, 7 = Sun)."
+  },
+  "id": {
+    "name": "Bahasa Indonesia",
+    "pastTitle": "Riwayat versi",
+    "pastCurrent": "Versi saat ini",
+    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
+    "openPast": "Buka",
+    "savePast": "Unduh",
+    "pastAll": "Tampilkan semua versi",
+    "pastLoading": "Memuat…",
+    "pastEmpty": "Belum ada versi sebelumnya.",
+    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi.",
+    "language": "Bahasa",
+    "auto": "Otomatis",
+    "help": "Bantuan",
+    "close": "Tutup",
+    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
+    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
+    "download": "Unduh HTML untuk penggunaan offline",
+    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
+    "updates": "Untuk memperbarui aplikasi terinstal, pilih “Periksa dan instal pembaruan”. Versi baru berlaku saat aplikasi dibuka kembali.",
+    "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.",
+    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
+    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
+    "feedback": "Laporkan masalah / saran / ide aplikasi",
+    "viewMoreApps": "Aplikasi TaiOne lainnya ↗",
+    "clear": "Hapus",
+    "checkUpdate": "Periksa dan instal pembaruan",
+    "checking": "Memeriksa…",
+    "latest": "Versi sudah terbaru.",
+    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi.",
+    "appTitle": "Cron Craft",
+    "exprLabel": "Cron expression (5 fields)",
+    "copy": "Copy",
+    "share": "Share link",
+    "reset": "Reset",
+    "copyRuns": "Copy next 10 runs",
+    "timezone": "Timezone",
+    "localTz": "Local",
+    "builderTitle": "Visual builder",
+    "nextRunsTitle": "Next 10 runs",
+    "fieldTabsLabel": "Cron fields",
+    "modeLabel": "Schedule mode",
+    "presetsLabel": "Common schedules",
+    "fieldMinute": "Minute",
+    "fieldHour": "Hour",
+    "fieldDom": "Day",
+    "fieldMonth": "Month",
+    "fieldDow": "Weekday",
+    "preset_every5m": "Every 5m",
+    "preset_hourly": "Hourly",
+    "preset_daily9": "Daily 09:00",
+    "preset_weekdays9": "Weekdays 09:00",
+    "preset_weeklyMon": "Mon 09:00",
+    "preset_monthly1": "Monthly 1st",
+    "modeEvery": "Every",
+    "modeStep": "Interval",
+    "modeRange": "Range",
+    "modeSpecific": "Specific",
+    "modeCustom": "Custom",
+    "everyHint": "Runs on every valid {f} value (*).",
+    "stepEvery": "Every",
+    "stepStart": "Starting at",
+    "stepDec": "Decrease interval",
+    "stepInc": "Increase interval",
+    "rangeFrom": "From",
+    "rangeTo": "To",
+    "specificHint": "{n} selected. Leave empty to match all (*).",
+    "selectAll": "Match all (*)",
+    "customHint": "This field uses a combined syntax (such as a range with a step). Switch to the value grid to rebuild it with taps.",
+    "switchToSpecific": "Edit as value grid",
+    "runsFoot": "DST spring-forward gaps are skipped; repeated fall-back minutes run once. Calculations stay 100% local.",
+    "runsInvalid": "Fix the cron expression above to preview upcoming run times.",
+    "runsImpossible": "No matching date exists for this expression.",
+    "runsEmpty": "No runs found within the next 40 years.",
+    "cadenceNone": "No runs",
+    "cadencePerDay": "~{n}/day",
+    "cadencePerMonth": "~{n}/mo",
+    "cadencePerYear": "~{n}/yr",
+    "copiedExpr": "Expression copied.",
+    "copiedRuns": "Next 10 runs copied.",
+    "copiedShare": "Share link copied.",
+    "copyFailed": "Copy failed — select and copy manually.",
+    "alreadyDefault": "Already at the default schedule.",
+    "resetDone": "Reset to default (weekdays 09:00).",
+    "errEmpty": "Enter a 5-field cron expression (minute hour day month weekday).",
+    "errSixFields": "Detected 6 fields. Standard cron here uses 5 fields (no seconds column).",
+    "errSevenFields": "Detected 7 fields (Quartz-style). Standard cron here uses 5 fields (minute hour day month weekday).",
+    "errFieldCount": "Expected 5 fields, got {n}. Format: minute hour day month weekday.",
+    "errUnknownAlias": "Unknown alias {v}. Supported: @yearly, @monthly, @weekly, @daily, @hourly.",
+    "errInvertedRange": "Invalid range in {f}: {v} (start is greater than end).",
+    "errStep": "Invalid interval step in {f}: {v}.",
+    "errFieldSyntax": "Invalid value in {f}: {v}.",
+    "errGeneric": "Could not parse this cron expression.",
+    "warnEveryMinute": "High frequency alert: runs every minute (~1,440 times/day, ~43,200/month). Double-check API and billing limits.",
+    "warnHighFreq": "High frequency alert: runs ~{n} times/day. Confirm expected compute and billing costs.",
+    "warnDomDowOr": "Classic cron pitfall: when both Day and Weekday are set, POSIX cron matches either one (OR, not AND).",
+    "warnImpossibleDate": "Impossible calendar date: this month and day combination never exists.",
+    "warnLeapDay": "Leap day schedule: only runs on February 29 (every 4 years).",
+    "warnSundaySeven": "Weekday 7 was normalized to 0 (Sunday).",
+    "warnStepOne": "Step /1 behaves the same as * (every value).",
+    "warnAliasExpanded": "Alias expanded: {v}",
+    "betaNote": "Beta (v001): Full English and Traditional Chinese UI. Other languages currently fall back to English for cron labels while Help keeps all 18 languages.",
+    "privacyNote": "100% local & private: expressions and timezones stay in your browser. Zero uploads, zero external CDNs.",
+    "cronTips": "Tip: Standard cron has 5 fields — minute (0–59), hour (0–23), day of month (1–31), month (1–12 or JAN–DEC), and weekday (0–6 or SUN–SAT, 7 = Sun)."
+  },
+  "vi": {
+    "name": "Tiếng Việt",
+    "pastTitle": "Lịch sử phiên bản",
+    "pastCurrent": "Phiên bản hiện tại",
+    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
+    "openPast": "Mở",
+    "savePast": "Tải xuống",
+    "pastAll": "Hiện tất cả phiên bản",
+    "pastLoading": "Đang tải…",
+    "pastEmpty": "Chưa có phiên bản cũ.",
+    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản.",
+    "language": "Ngôn ngữ",
+    "auto": "Tự động",
+    "help": "Hướng dẫn",
+    "close": "Đóng",
+    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
+    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
+    "download": "Tải tệp HTML dùng ngoại tuyến",
+    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
+    "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới có hiệu lực vào lần mở tiếp theo.",
+    "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
+    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
+    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
+    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng",
+    "viewMoreApps": "Ứng dụng khác của TaiOne ↗",
+    "clear": "Xóa",
+    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
+    "checking": "Đang kiểm tra…",
+    "latest": "Bạn đang dùng phiên bản mới nhất.",
+    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại.",
+    "appTitle": "Cron Craft",
+    "exprLabel": "Cron expression (5 fields)",
+    "copy": "Copy",
+    "share": "Share link",
+    "reset": "Reset",
+    "copyRuns": "Copy next 10 runs",
+    "timezone": "Timezone",
+    "localTz": "Local",
+    "builderTitle": "Visual builder",
+    "nextRunsTitle": "Next 10 runs",
+    "fieldTabsLabel": "Cron fields",
+    "modeLabel": "Schedule mode",
+    "presetsLabel": "Common schedules",
+    "fieldMinute": "Minute",
+    "fieldHour": "Hour",
+    "fieldDom": "Day",
+    "fieldMonth": "Month",
+    "fieldDow": "Weekday",
+    "preset_every5m": "Every 5m",
+    "preset_hourly": "Hourly",
+    "preset_daily9": "Daily 09:00",
+    "preset_weekdays9": "Weekdays 09:00",
+    "preset_weeklyMon": "Mon 09:00",
+    "preset_monthly1": "Monthly 1st",
+    "modeEvery": "Every",
+    "modeStep": "Interval",
+    "modeRange": "Range",
+    "modeSpecific": "Specific",
+    "modeCustom": "Custom",
+    "everyHint": "Runs on every valid {f} value (*).",
+    "stepEvery": "Every",
+    "stepStart": "Starting at",
+    "stepDec": "Decrease interval",
+    "stepInc": "Increase interval",
+    "rangeFrom": "From",
+    "rangeTo": "To",
+    "specificHint": "{n} selected. Leave empty to match all (*).",
+    "selectAll": "Match all (*)",
+    "customHint": "This field uses a combined syntax (such as a range with a step). Switch to the value grid to rebuild it with taps.",
+    "switchToSpecific": "Edit as value grid",
+    "runsFoot": "DST spring-forward gaps are skipped; repeated fall-back minutes run once. Calculations stay 100% local.",
+    "runsInvalid": "Fix the cron expression above to preview upcoming run times.",
+    "runsImpossible": "No matching date exists for this expression.",
+    "runsEmpty": "No runs found within the next 40 years.",
+    "cadenceNone": "No runs",
+    "cadencePerDay": "~{n}/day",
+    "cadencePerMonth": "~{n}/mo",
+    "cadencePerYear": "~{n}/yr",
+    "copiedExpr": "Expression copied.",
+    "copiedRuns": "Next 10 runs copied.",
+    "copiedShare": "Share link copied.",
+    "copyFailed": "Copy failed — select and copy manually.",
+    "alreadyDefault": "Already at the default schedule.",
+    "resetDone": "Reset to default (weekdays 09:00).",
+    "errEmpty": "Enter a 5-field cron expression (minute hour day month weekday).",
+    "errSixFields": "Detected 6 fields. Standard cron here uses 5 fields (no seconds column).",
+    "errSevenFields": "Detected 7 fields (Quartz-style). Standard cron here uses 5 fields (minute hour day month weekday).",
+    "errFieldCount": "Expected 5 fields, got {n}. Format: minute hour day month weekday.",
+    "errUnknownAlias": "Unknown alias {v}. Supported: @yearly, @monthly, @weekly, @daily, @hourly.",
+    "errInvertedRange": "Invalid range in {f}: {v} (start is greater than end).",
+    "errStep": "Invalid interval step in {f}: {v}.",
+    "errFieldSyntax": "Invalid value in {f}: {v}.",
+    "errGeneric": "Could not parse this cron expression.",
+    "warnEveryMinute": "High frequency alert: runs every minute (~1,440 times/day, ~43,200/month). Double-check API and billing limits.",
+    "warnHighFreq": "High frequency alert: runs ~{n} times/day. Confirm expected compute and billing costs.",
+    "warnDomDowOr": "Classic cron pitfall: when both Day and Weekday are set, POSIX cron matches either one (OR, not AND).",
+    "warnImpossibleDate": "Impossible calendar date: this month and day combination never exists.",
+    "warnLeapDay": "Leap day schedule: only runs on February 29 (every 4 years).",
+    "warnSundaySeven": "Weekday 7 was normalized to 0 (Sunday).",
+    "warnStepOne": "Step /1 behaves the same as * (every value).",
+    "warnAliasExpanded": "Alias expanded: {v}",
+    "betaNote": "Beta (v001): Full English and Traditional Chinese UI. Other languages currently fall back to English for cron labels while Help keeps all 18 languages.",
+    "privacyNote": "100% local & private: expressions and timezones stay in your browser. Zero uploads, zero external CDNs.",
+    "cronTips": "Tip: Standard cron has 5 fields — minute (0–59), hour (0–23), day of month (1–31), month (1–12 or JAN–DEC), and weekday (0–6 or SUN–SAT, 7 = Sun)."
+  },
+  "th": {
+    "name": "ไทย",
+    "pastTitle": "ประวัติเวอร์ชัน",
+    "pastCurrent": "เวอร์ชันปัจจุบัน",
+    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
+    "openPast": "เปิด",
+    "savePast": "ดาวน์โหลด",
+    "pastAll": "แสดงทุกเวอร์ชัน",
+    "pastLoading": "กำลังโหลด…",
+    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
+    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
+    "language": "ภาษา",
+    "auto": "อัตโนมัติ",
+    "help": "วิธีใช้",
+    "close": "ปิด",
+    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
+    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
+    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
+    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
+    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
+    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
+    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
+    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
+    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่",
+    "viewMoreApps": "แอปอื่นของ TaiOne ↗",
+    "clear": "ล้าง",
+    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
+    "checking": "กำลังตรวจสอบ…",
+    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
+    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+    "appTitle": "Cron Craft",
+    "exprLabel": "Cron expression (5 fields)",
+    "copy": "Copy",
+    "share": "Share link",
+    "reset": "Reset",
+    "copyRuns": "Copy next 10 runs",
+    "timezone": "Timezone",
+    "localTz": "Local",
+    "builderTitle": "Visual builder",
+    "nextRunsTitle": "Next 10 runs",
+    "fieldTabsLabel": "Cron fields",
+    "modeLabel": "Schedule mode",
+    "presetsLabel": "Common schedules",
+    "fieldMinute": "Minute",
+    "fieldHour": "Hour",
+    "fieldDom": "Day",
+    "fieldMonth": "Month",
+    "fieldDow": "Weekday",
+    "preset_every5m": "Every 5m",
+    "preset_hourly": "Hourly",
+    "preset_daily9": "Daily 09:00",
+    "preset_weekdays9": "Weekdays 09:00",
+    "preset_weeklyMon": "Mon 09:00",
+    "preset_monthly1": "Monthly 1st",
+    "modeEvery": "Every",
+    "modeStep": "Interval",
+    "modeRange": "Range",
+    "modeSpecific": "Specific",
+    "modeCustom": "Custom",
+    "everyHint": "Runs on every valid {f} value (*).",
+    "stepEvery": "Every",
+    "stepStart": "Starting at",
+    "stepDec": "Decrease interval",
+    "stepInc": "Increase interval",
+    "rangeFrom": "From",
+    "rangeTo": "To",
+    "specificHint": "{n} selected. Leave empty to match all (*).",
+    "selectAll": "Match all (*)",
+    "customHint": "This field uses a combined syntax (such as a range with a step). Switch to the value grid to rebuild it with taps.",
+    "switchToSpecific": "Edit as value grid",
+    "runsFoot": "DST spring-forward gaps are skipped; repeated fall-back minutes run once. Calculations stay 100% local.",
+    "runsInvalid": "Fix the cron expression above to preview upcoming run times.",
+    "runsImpossible": "No matching date exists for this expression.",
+    "runsEmpty": "No runs found within the next 40 years.",
+    "cadenceNone": "No runs",
+    "cadencePerDay": "~{n}/day",
+    "cadencePerMonth": "~{n}/mo",
+    "cadencePerYear": "~{n}/yr",
+    "copiedExpr": "Expression copied.",
+    "copiedRuns": "Next 10 runs copied.",
+    "copiedShare": "Share link copied.",
+    "copyFailed": "Copy failed — select and copy manually.",
+    "alreadyDefault": "Already at the default schedule.",
+    "resetDone": "Reset to default (weekdays 09:00).",
+    "errEmpty": "Enter a 5-field cron expression (minute hour day month weekday).",
+    "errSixFields": "Detected 6 fields. Standard cron here uses 5 fields (no seconds column).",
+    "errSevenFields": "Detected 7 fields (Quartz-style). Standard cron here uses 5 fields (minute hour day month weekday).",
+    "errFieldCount": "Expected 5 fields, got {n}. Format: minute hour day month weekday.",
+    "errUnknownAlias": "Unknown alias {v}. Supported: @yearly, @monthly, @weekly, @daily, @hourly.",
+    "errInvertedRange": "Invalid range in {f}: {v} (start is greater than end).",
+    "errStep": "Invalid interval step in {f}: {v}.",
+    "errFieldSyntax": "Invalid value in {f}: {v}.",
+    "errGeneric": "Could not parse this cron expression.",
+    "warnEveryMinute": "High frequency alert: runs every minute (~1,440 times/day, ~43,200/month). Double-check API and billing limits.",
+    "warnHighFreq": "High frequency alert: runs ~{n} times/day. Confirm expected compute and billing costs.",
+    "warnDomDowOr": "Classic cron pitfall: when both Day and Weekday are set, POSIX cron matches either one (OR, not AND).",
+    "warnImpossibleDate": "Impossible calendar date: this month and day combination never exists.",
+    "warnLeapDay": "Leap day schedule: only runs on February 29 (every 4 years).",
+    "warnSundaySeven": "Weekday 7 was normalized to 0 (Sunday).",
+    "warnStepOne": "Step /1 behaves the same as * (every value).",
+    "warnAliasExpanded": "Alias expanded: {v}",
+    "betaNote": "Beta (v001): Full English and Traditional Chinese UI. Other languages currently fall back to English for cron labels while Help keeps all 18 languages.",
+    "privacyNote": "100% local & private: expressions and timezones stay in your browser. Zero uploads, zero external CDNs.",
+    "cronTips": "Tip: Standard cron has 5 fields — minute (0–59), hour (0–23), day of month (1–31), month (1–12 or JAN–DEC), and weekday (0–6 or SUN–SAT, 7 = Sun)."
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return 'zh-CN';
+    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Pure, zero-dependency 5-field Cron parser, validator, translator, and DST-safe scheduler.
+(() => {
+  const MONTH_NAMES = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+  const DOW_NAMES = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+  const MONTH_LABELS_ZH = ['', '1 月', '2 月', '3 月', '4 月', '5 月', '6 月', '7 月', '8 月', '9 月', '10 月', '11 月', '12 月'];
+  const MONTH_LABELS_EN = ['', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const DOW_LABELS_ZH = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'];
+  const DOW_LABELS_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const DOW_SHORT_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const DOW_SHORT_ZH = ['日', '一', '二', '三', '四', '五', '六'];
+
+  const FIELDS = [
+    { key: 'minute', min: 0, max: 59, names: null, allowSeven: false },
+    { key: 'hour', min: 0, max: 23, names: null, allowSeven: false },
+    { key: 'dom', min: 1, max: 31, names: null, allowSeven: false },
+    { key: 'month', min: 1, max: 12, names: MONTH_NAMES, nameOffset: 1, allowSeven: false },
+    { key: 'dow', min: 0, max: 6, names: DOW_NAMES, nameOffset: 0, allowSeven: true }
+  ];
+
+  const ALIASES = Object.freeze({
+    '@yearly': '0 0 1 1 *',
+    '@annually': '0 0 1 1 *',
+    '@monthly': '0 0 1 * *',
+    '@weekly': '0 0 * * 0',
+    '@daily': '0 0 * * *',
+    '@midnight': '0 0 * * *',
+    '@hourly': '0 * * * *'
+  });
+
+  const COMMON_TIMEZONES = Object.freeze([
+    'UTC',
+    'Asia/Taipei',
+    'Asia/Tokyo',
+    'Asia/Singapore',
+    'Asia/Shanghai',
+    'Asia/Seoul',
+    'Asia/Kolkata',
+    'Europe/London',
+    'Europe/Berlin',
+    'Europe/Paris',
+    'America/New_York',
+    'America/Chicago',
+    'America/Denver',
+    'America/Los_Angeles',
+    'America/Sao_Paulo',
+    'Australia/Sydney',
+    'Pacific/Auckland'
+  ]);
+
+  const PRESETS = Object.freeze([
+    { id: 'every5m', expr: '*/5 * * * *' },
+    { id: 'hourly', expr: '0 * * * *' },
+    { id: 'daily9', expr: '0 9 * * *' },
+    { id: 'weekdays9', expr: '0 9 * * 1-5' },
+    { id: 'weeklyMon', expr: '0 9 * * 1' },
+    { id: 'monthly1', expr: '0 0 1 * *' }
+  ]);
+
+  const fmtCache = new Map();
+
+  function isValidTimeZone(tz) {
+    if (typeof tz !== 'string' || !tz.trim() || tz.length > 64) return false;
+    try {
+      new Intl.DateTimeFormat('en-US', { timeZone: tz });
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function getBrowserTimeZone() {
+    try {
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      if (isValidTimeZone(tz)) return tz;
+    } catch {}
+    return 'UTC';
+  }
+
+  function getFormatter(tz) {
+    let f = fmtCache.get(tz);
+    if (!f) {
+      f = new Intl.DateTimeFormat('en-US', {
+        timeZone: tz,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        hourCycle: 'h23'
+      });
+      fmtCache.set(tz, f);
+    }
+    return f;
+  }
+
+  function partsAtUtc(utcMs, tz) {
+    const parts = getFormatter(tz).formatToParts(new Date(utcMs));
+    let year = 0, month = 0, day = 0, hour = 0, minute = 0;
+    for (const p of parts) {
+      if (p.type === 'year') year = Number(p.value);
+      else if (p.type === 'month') month = Number(p.value);
+      else if (p.type === 'day') day = Number(p.value);
+      else if (p.type === 'hour') hour = Number(p.value) % 24;
+      else if (p.type === 'minute') minute = Number(p.value);
+    }
+    return { year, month, day, hour, minute };
+  }
+
+  function tzOffsetMs(utcMs, tz) {
+    const floored = Math.floor(utcMs / 60000) * 60000;
+    const p = partsAtUtc(floored, tz);
+    return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - floored;
+  }
+
+  // Returns all matching UTC instants for a wall clock time in tz (0 = DST gap, 2 = DST fall-back).
+  function wallToUtcCandidates(year, month, day, hour, minute, tz) {
+    const target = Date.UTC(year, month - 1, day, hour, minute);
+    if (tz === 'UTC') return [target];
+    const probes = [
+      target - tzOffsetMs(target, tz),
+      target - tzOffsetMs(target - 3 * 3600000, tz),
+      target - tzOffsetMs(target + 3 * 3600000, tz)
+    ];
+    probes.push(target - tzOffsetMs(probes[0], tz));
+    const unique = [];
+    for (const candidate of probes) {
+      const rounded = Math.floor(candidate / 60000) * 60000;
+      if (unique.includes(rounded)) continue;
+      const p = partsAtUtc(rounded, tz);
+      if (p.year === year && p.month === month && p.day === day && p.hour === hour && p.minute === minute) {
+        unique.push(rounded);
+      }
+    }
+    unique.sort((a, b) => a - b);
+    return unique;
+  }
+
+  function parseValue(token, meta, flags) {
+    const upper = token.toUpperCase();
+    if (meta.names) {
+      const idx = meta.names.indexOf(upper);
+      if (idx !== -1) return idx + meta.nameOffset;
+    }
+    if (!/^\d+$/.test(upper)) return null;
+    const n = Number(upper);
+    const maxInput = meta.allowSeven ? 7 : meta.max;
+    if (!Number.isInteger(n) || n < meta.min || n > maxInput) return null;
+    if (meta.allowSeven && n === 7) flags.sawSeven = true;
+    return n;
+  }
+
+  function parseField(raw, meta) {
+    const text = String(raw ?? '').trim();
+    if (!text) return { error: 'empty', field: meta.key, raw: text };
+    const values = new Set();
+    const flags = { sawSeven: false, sawStepOne: false };
+    const parts = text.split(',');
+    const maxInput = meta.allowSeven ? 7 : meta.max;
+
+    for (const seg of parts) {
+      const trimmed = seg.trim();
+      if (!trimmed) return { error: 'syntax', field: meta.key, raw: trimmed };
+      const slashParts = trimmed.split('/');
+      if (slashParts.length > 2) return { error: 'syntax', field: meta.key, raw: trimmed };
+      const rangeStr = slashParts[0];
+      const stepStr = slashParts[1];
+      let step = 1;
+      if (stepStr !== undefined) {
+        if (!/^\d+$/.test(stepStr)) return { error: 'step', field: meta.key, raw: trimmed };
+        step = Number(stepStr);
+        if (step <= 0 || step > maxInput - meta.min + 1) {
+          return { error: 'step', field: meta.key, raw: trimmed };
+        }
+        if (step === 1) flags.sawStepOne = true;
+      }
+
+      let start, end;
+      if (rangeStr === '*') {
+        start = meta.min;
+        end = meta.max;
+      } else if (rangeStr.includes('-')) {
+        const bounds = rangeStr.split('-');
+        if (bounds.length !== 2) return { error: 'range', field: meta.key, raw: trimmed };
+        start = parseValue(bounds[0], meta, flags);
+        end = parseValue(bounds[1], meta, flags);
+        if (start === null || end === null) return { error: 'range', field: meta.key, raw: trimmed };
+        if (start > end) return { error: 'invertedRange', field: meta.key, raw: trimmed };
+      } else {
+        const single = parseValue(rangeStr, meta, flags);
+        if (single === null) return { error: 'value', field: meta.key, raw: trimmed };
+        start = single;
+        end = stepStr !== undefined ? (meta.allowSeven && single === 7 ? 7 : meta.max) : single;
+      }
+
+      for (let v = start; v <= end; v += step) {
+        values.add(meta.allowSeven && v === 7 ? 0 : v);
+      }
+    }
+
+    const sorted = [...values].sort((a, b) => a - b);
+    const totalPossible = meta.max - meta.min + 1;
+    const wildcard = text === '*' || (sorted.length === totalPossible && parts.length === 1 && /^\*(?:\/1)?$/.test(text));
+    return {
+      key: meta.key,
+      raw: text,
+      set: values,
+      values: sorted,
+      wildcard,
+      sawSeven: flags.sawSeven,
+      sawStepOne: flags.sawStepOne
+    };
+  }
+
+  function parseCron(input) {
+    const original = String(input ?? '').trim();
+    if (!original) return { ok: false, error: 'empty' };
+    if (original.length > 160) return { ok: false, error: 'tooLong' };
+
+    const lower = original.toLowerCase();
+    let expanded = original;
+    let aliasUsed = null;
+    if (Object.hasOwn(ALIASES, lower)) {
+      expanded = ALIASES[lower];
+      aliasUsed = lower;
+    } else if (lower.startsWith('@')) {
+      return { ok: false, error: 'unknownAlias', detail: original };
+    }
+
+    const tokens = expanded.split(/\s+/);
+    if (tokens.length === 6) return { ok: false, error: 'sixFields', count: 6 };
+    if (tokens.length === 7) return { ok: false, error: 'sevenFields', count: 7 };
+    if (tokens.length !== 5) return { ok: false, error: 'fieldCount', count: tokens.length };
+
+    const parsed = {};
+    const fields = [];
+    for (let i = 0; i < FIELDS.length; i++) {
+      const f = parseField(tokens[i], FIELDS[i]);
+      if (f.error) return { ok: false, error: f.error, field: f.field, detail: f.raw };
+      parsed[FIELDS[i].key] = f;
+      fields.push(f);
+    }
+
+    const normalized = tokens.join(' ');
+    const warnings = [];
+    if (aliasUsed) warnings.push({ code: 'aliasExpanded', detail: aliasUsed + ' → ' + normalized });
+    if (parsed.dow.sawSeven) warnings.push({ code: 'sundaySeven' });
+    if (fields.some(f => f.sawStepOne)) warnings.push({ code: 'stepOne' });
+
+    const domRestricted = !parsed.dom.wildcard && parsed.dom.values.length < 31;
+    const dowRestricted = !parsed.dow.wildcard && parsed.dow.values.length < 7;
+    if (domRestricted && dowRestricted) {
+      warnings.push({ code: 'domDowOr' });
+    }
+
+    // Check impossible calendar day/month combination (ignoring leap year)
+    const maxDaysPerMonth = [0, 31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    let hasValidDayMonth = false;
+    if (!domRestricted) {
+      hasValidDayMonth = true;
+    } else {
+      for (const m of parsed.month.values) {
+        for (const d of parsed.dom.values) {
+          if (d <= maxDaysPerMonth[m]) { hasValidDayMonth = true; break; }
+        }
+        if (hasValidDayMonth) break;
+      }
+    }
+    if (!hasValidDayMonth && !dowRestricted) {
+      warnings.push({ code: 'impossibleDate' });
+    } else if (domRestricted && parsed.month.values.length === 1 && parsed.month.values[0] === 2 &&
+               parsed.dom.values.length === 1 && parsed.dom.values[0] === 29) {
+      warnings.push({ code: 'leapDayOnly' });
+    }
+
+    // Estimate runs per day for bill-risk / runaway detection
+    const runsPerActiveDay = parsed.minute.values.length * parsed.hour.values.length;
+    const allDays = !domRestricted && !dowRestricted;
+    if (allDays && runsPerActiveDay >= 1440) {
+      warnings.push({ code: 'everyMinute', perDay: runsPerActiveDay });
+    } else if (allDays && runsPerActiveDay >= 288) {
+      warnings.push({ code: 'highFreq', perDay: runsPerActiveDay });
+    }
+
+    return {
+      ok: true,
+      expression: normalized,
+      aliasUsed,
+      tokens,
+      fields: parsed,
+      hasValidDayMonth: hasValidDayMonth || dowRestricted,
+      warnings
+    };
+  }
+
+  function nextMatch(sortedValues, minValue) {
+    for (let i = 0; i < sortedValues.length; i++) {
+      if (sortedValues[i] >= minValue) return sortedValues[i];
+    }
+    return null;
+  }
+
+  function getNextRuns(parsed, count = 10, tz = 'UTC', fromMs = Date.now()) {
+    if (!parsed?.ok) return { runs: [], exhausted: false, impossible: false };
+    const safeTz = isValidTimeZone(tz) ? tz : 'UTC';
+    const refMs = Math.floor(fromMs / 60000) * 60000 + 60000;
+    const start = partsAtUtc(refMs, safeTz);
+    const maxYear = start.year + 40;
+    const { minute, hour, dom, month, dow } = parsed.fields;
+    const domWild = dom.wildcard || dom.values.length === 31;
+    const dowWild = dow.wildcard || dow.values.length === 7;
+
+    if (!parsed.hasValidDayMonth) {
+      return { runs: [], exhausted: true, impossible: true };
+    }
+
+    let y = start.year, mo = start.month, d = start.day, h = start.hour, mi = start.minute;
+    const runs = [];
+    let iterations = 0;
+    const maxIterations = 200000;
+
+    while (runs.length < count && y <= maxYear && iterations < maxIterations) {
+      iterations++;
+      const nextMo = nextMatch(month.values, mo);
+      if (nextMo === null) {
+        y++; mo = month.values[0]; d = 1; h = 0; mi = 0;
+        continue;
+      }
+      if (nextMo !== mo) {
+        mo = nextMo; d = 1; h = 0; mi = 0;
+      }
+
+      const daysInMonth = new Date(Date.UTC(y, mo, 0)).getUTCDate();
+      if (d > daysInMonth) {
+        mo++; d = 1; h = 0; mi = 0;
+        if (mo > 12) { mo = 1; y++; }
+        continue;
+      }
+
+      const weekday = new Date(Date.UTC(y, mo - 1, d)).getUTCDay();
+      const domOk = dom.set.has(d);
+      const dowOk = dow.set.has(weekday);
+      const dayMatches = (domWild && dowWild)
+        ? true
+        : (domWild ? dowOk : (dowWild ? domOk : (domOk || dowOk)));
+      if (!dayMatches) {
+        d++; h = 0; mi = 0;
+        continue;
+      }
+
+      const nextH = nextMatch(hour.values, h);
+      if (nextH === null) {
+        d++; h = 0; mi = 0;
+        continue;
+      }
+      if (nextH !== h) {
+        h = nextH; mi = 0;
+      }
+
+      const nextMi = nextMatch(minute.values, mi);
+      if (nextMi === null) {
+        h++; mi = 0;
+        if (h > 23) { h = 0; d++; }
+        continue;
+      }
+      if (nextMi !== mi) {
+        mi = nextMi;
+      }
+
+      const candidates = wallToUtcCandidates(y, mo, d, h, mi, safeTz);
+      const nextUtc = candidates.find(utcMs => utcMs >= refMs);
+      if (nextUtc !== undefined && runs.length < count) {
+        runs.push({ utcMs: nextUtc, year: y, month: mo, day: d, hour: h, minute: mi, dow: weekday });
+      }
+
+      mi++;
+      if (mi > 59) { mi = 0; h++; }
+      if (h > 23) { h = 0; d++; }
+    }
+
+    return {
+      runs,
+      exhausted: runs.length < count,
+      impossible: runs.length === 0
+    };
+  }
+
+  function estimateCadence(runs, parsed) {
+    if (!parsed?.ok || !runs || runs.length < 2) return null;
+    const gaps = [];
+    for (let i = 1; i < runs.length; i++) gaps.push(runs[i].utcMs - runs[i - 1].utcMs);
+    gaps.sort((a, b) => a - b);
+    const avgMs = gaps.reduce((s, x) => s + x, 0) / gaps.length;
+    if (avgMs <= 0) return null;
+    const perDay = 86400000 / avgMs;
+    const perMonth = perDay * 30.4375;
+    return { avgMs, perDay, perMonth };
+  }
+
+  function inspectFieldState(raw, fieldKey) {
+    const meta = FIELDS.find(f => f.key === fieldKey);
+    const text = String(raw ?? '').trim();
+    if (!meta || text === '*') {
+      return { mode: 'every', step: fieldKey === 'minute' ? 5 : 2, start: meta ? meta.min : 0, rangeStart: meta ? meta.min : 0, rangeEnd: meta ? Math.min(meta.max, fieldKey === 'dow' ? 5 : meta.min + 1) : 1, values: [] };
+    }
+    const stepMatch = /^\*\/(\d+)$/.exec(text);
+    if (stepMatch) {
+      const s = Number(stepMatch[1]);
+      if (s >= 1 && s <= meta.max - meta.min + 1) {
+        return { mode: 'step', step: s, start: meta.min, rangeStart: meta.min, rangeEnd: meta.max, values: [] };
+      }
+    }
+    const startStepMatch = /^(\d+)\/(\d+)$/.exec(text);
+    if (startStepMatch) {
+      const a = Number(startStepMatch[1]);
+      const s = Number(startStepMatch[2]);
+      if (a >= meta.min && a <= meta.max && s >= 1 && s <= meta.max - meta.min + 1) {
+        return { mode: 'step', step: s, start: a, rangeStart: meta.min, rangeEnd: meta.max, values: [] };
+      }
+    }
+    const rangeMatch = /^(\d+|[A-Za-z]{3})-(\d+|[A-Za-z]{3})$/.exec(text);
+    if (rangeMatch) {
+      const flags = { sawSeven: false };
+      const a = parseValue(rangeMatch[1], meta, flags);
+      const b = parseValue(rangeMatch[2], meta, flags);
+      if (a !== null && b !== null && a <= b) {
+        const normA = meta.allowSeven && a === 7 ? 0 : a;
+        const normB = meta.allowSeven && b === 7 ? 0 : b;
+        if (normA <= normB) {
+          return { mode: 'range', step: fieldKey === 'minute' ? 5 : 2, start: meta.min, rangeStart: normA, rangeEnd: normB, values: [] };
+        }
+      }
+    }
+    const parsed = parseField(text, meta);
+    if (!parsed.error) {
+      const isSimpleList = text.split(',').every(seg => !seg.includes('/') && !seg.includes('*'));
+      return {
+        mode: isSimpleList ? 'specific' : 'custom',
+        step: fieldKey === 'minute' ? 5 : 2,
+        start: meta.min,
+        rangeStart: parsed.values[0] ?? meta.min,
+        rangeEnd: parsed.values[parsed.values.length - 1] ?? meta.max,
+        values: parsed.values
+      };
+    }
+    return { mode: 'custom', step: fieldKey === 'minute' ? 5 : 2, start: meta.min, rangeStart: meta.min, rangeEnd: meta.max, values: [] };
+  }
+
+  function compactList(values) {
+    if (!values.length) return '';
+    const runs = [];
+    let s = values[0], e = values[0];
+    for (let i = 1; i < values.length; i++) {
+      if (values[i] === e + 1) e = values[i];
+      else { runs.push([s, e]); s = e = values[i]; }
+    }
+    runs.push([s, e]);
+    return runs.map(([a, b]) => a === b ? String(a) : (b - a === 1 ? `${a},${b}` : `${a}-${b}`)).join(',');
+  }
+
+  function pad2(n) {
+    return String(n).padStart(2, '0');
+  }
+
+  function formatDowSet(values, lang) {
+    if (lang === 'zh-TW') {
+      if (values.length === 5 && values.join(',') === '1,2,3,4,5') return '週一至週五';
+      if (values.length === 2 && values.join(',') === '0,6') return '週末（週六、週日）';
+      const runs = [];
+      let s = values[0], e = values[0];
+      for (let i = 1; i < values.length; i++) {
+        if (values[i] === e + 1) e = values[i];
+        else { runs.push([s, e]); s = e = values[i]; }
+      }
+      runs.push([s, e]);
+      return runs.map(([a, b]) => a === b ? DOW_LABELS_ZH[a] : `${DOW_LABELS_ZH[a]}至${DOW_LABELS_ZH[b]}`).join('、');
+    }
+    if (values.length === 5 && values.join(',') === '1,2,3,4,5') return 'Monday through Friday';
+    if (values.length === 2 && values.join(',') === '0,6') return 'Saturday and Sunday';
+    const runs = [];
+    let s = values[0], e = values[0];
+    for (let i = 1; i < values.length; i++) {
+      if (values[i] === e + 1) e = values[i];
+      else { runs.push([s, e]); s = e = values[i]; }
+    }
+    runs.push([s, e]);
+    return runs.map(([a, b]) => a === b ? DOW_LABELS_EN[a] : (b - a === 1 ? `${DOW_LABELS_EN[a]} and ${DOW_LABELS_EN[b]}` : `${DOW_LABELS_EN[a]} through ${DOW_LABELS_EN[b]}`)).join(', ');
+  }
+
+  function formatMonthSet(values, lang) {
+    if (lang === 'zh-TW') {
+      return values.map(v => MONTH_LABELS_ZH[v]).join('、');
+    }
+    return values.map(v => MONTH_LABELS_EN[v]).join(', ');
+  }
+
+  function ordinalEn(n) {
+    const mod100 = n % 100;
+    if (mod100 >= 11 && mod100 <= 13) return n + 'th';
+    switch (n % 10) {
+      case 1: return n + 'st';
+      case 2: return n + 'nd';
+      case 3: return n + 'rd';
+      default: return n + 'th';
+    }
+  }
+
+  function describeCron(parsed, lang = 'en') {
+    if (!parsed?.ok) return '';
+    const isZh = lang === 'zh-TW';
+    const { minute, hour, dom, month, dow } = parsed.fields;
+    const minState = inspectFieldState(minute.raw, 'minute');
+    const hrState = inspectFieldState(hour.raw, 'hour');
+    const domWild = dom.wildcard || dom.values.length === 31;
+    const moWild = month.wildcard || month.values.length === 12;
+    const dowWild = dow.wildcard || dow.values.length === 7;
+
+    let timePart;
+    if (minute.values.length === 60 && hour.values.length === 24) {
+      timePart = isZh ? '每分鐘' : 'Every minute';
+    } else if (minState.mode === 'step' && minState.start === 0 && hour.values.length === 24) {
+      timePart = isZh ? `每 ${minState.step} 分鐘` : `Every ${minState.step} minutes`;
+    } else if (minState.mode === 'step' && minState.start > 0 && hour.values.length === 24) {
+      timePart = isZh ? `每小時第 ${minState.start} 分起，每 ${minState.step} 分鐘` : `Every ${minState.step} minutes, starting at minute ${minState.start}`;
+    } else if (minute.values.length === 1 && hour.values.length === 24) {
+      const m = minute.values[0];
+      if (m === 0) timePart = isZh ? '每小時整點（:00）' : 'Every hour on the hour';
+      else timePart = isZh ? `每小時第 ${pad2(m)} 分` : `At minute ${m} past every hour`;
+    } else if (minute.values.length === 1 && hour.values.length === 1) {
+      const t = `${pad2(hour.values[0])}:${pad2(minute.values[0])}`;
+      timePart = isZh ? `於 ${t}` : `At ${t}`;
+    } else if (minute.values.length === 1 && hrState.mode === 'step' && hrState.start === 0) {
+      const m = pad2(minute.values[0]);
+      timePart = isZh ? `每 ${hrState.step} 小時的 :${m}` : `Every ${hrState.step} hours, at :${m}`;
+    } else if (minute.values.length === 1 && hrState.mode === 'range') {
+      const m = pad2(minute.values[0]);
+      timePart = isZh
+        ? `${pad2(hrState.rangeStart)}:${m} 至 ${pad2(hrState.rangeEnd)}:${m} 每小時`
+        : `At :${m} past every hour from ${pad2(hrState.rangeStart)}:00 through ${pad2(hrState.rangeEnd)}:00`;
+    } else if (minute.values.length === 60 && hrState.mode === 'range') {
+      timePart = isZh
+        ? `${pad2(hrState.rangeStart)}:00 至 ${pad2(hrState.rangeEnd)}:59 每分鐘`
+        : `Every minute from ${pad2(hrState.rangeStart)}:00 through ${pad2(hrState.rangeEnd)}:59`;
+    } else if (minute.values.length === 1 && hour.values.length <= 6) {
+      const times = hour.values.map(h => `${pad2(h)}:${pad2(minute.values[0])}`).join(isZh ? '、' : ', ');
+      timePart = isZh ? `於 ${times}` : `At ${times}`;
+    } else {
+      const mDesc = minState.mode === 'every'
+        ? (isZh ? '每分鐘' : 'every minute')
+        : (minState.mode === 'step'
+          ? (isZh ? `每 ${minState.step} 分鐘` : `every ${minState.step} minutes`)
+          : (isZh ? `第 ${compactList(minute.values)} 分` : `minute ${compactList(minute.values)}`));
+      const hDesc = hour.values.length === 24
+        ? (isZh ? '每小時' : 'of every hour')
+        : (hrState.mode === 'step'
+          ? (isZh ? `每 ${hrState.step} 小時` : `every ${hrState.step} hours`)
+          : (isZh ? `${compactList(hour.values)} 點` : `hour ${compactList(hour.values)}`));
+      timePart = isZh ? `${hDesc} ${mDesc}` : `${mDesc} past ${hDesc}`;
+    }
+
+    const clauses = [];
+    if (!domWild && !dowWild) {
+      const domText = isZh ? `每月 ${compactList(dom.values)} 號` : `day ${dom.values.map(ordinalEn).join(', ')} of the month`;
+      const dowText = formatDowSet(dow.values, lang);
+      clauses.push(isZh ? `${domText} 或 每${dowText}` : `on ${domText}, or every ${dowText}`);
+    } else if (!domWild) {
+      const domState = inspectFieldState(dom.raw, 'dom');
+      if (domState.mode === 'step' && domState.start === 1) {
+        clauses.push(isZh ? `每 ${domState.step} 天` : `every ${domState.step} days`);
+      } else {
+        clauses.push(isZh ? `每月 ${compactList(dom.values)} 號` : `on the ${dom.values.map(ordinalEn).join(', ')}`);
+      }
+    } else if (!dowWild) {
+      clauses.push(isZh ? `${formatDowSet(dow.values, lang)}` : `on ${formatDowSet(dow.values, lang)}`);
+    } else if (minute.values.length === 1 && hour.values.length === 1) {
+      clauses.push(isZh ? '每天' : 'every day');
+    }
+
+    if (!moWild) {
+      const moText = formatMonthSet(month.values, lang);
+      clauses.push(isZh ? `僅限 ${moText}` : `in ${moText}`);
+    }
+
+    if (!clauses.length) return timePart;
+    if (isZh) {
+      return `${clauses.slice().reverse().join('、')} ${timePart}`.replace(/\s+/g, ' ').trim();
+    }
+    const sentence = `${timePart}, ${clauses.join(', ')}`;
+    return sentence.charAt(0).toUpperCase() + sentence.slice(1);
+  }
+
+  function formatRun(run, tz, lang = 'en') {
+    const dowLabel = lang === 'zh-TW' ? DOW_SHORT_ZH[run.dow] : DOW_SHORT_EN[run.dow];
+    const dateStr = `${run.year}-${pad2(run.month)}-${pad2(run.day)}`;
+    const timeStr = `${pad2(run.hour)}:${pad2(run.minute)}:00`;
+    const utc = new Date(run.utcMs);
+    const utcStr = `${utc.getUTCFullYear()}-${pad2(utc.getUTCMonth() + 1)}-${pad2(utc.getUTCDate())} ${pad2(utc.getUTCHours())}:${pad2(utc.getUTCMinutes())} UTC`;
+    return { dateStr, timeStr, dowLabel, utcStr, full: `${dateStr} (${dowLabel}) ${timeStr} ${tz}` };
+  }
+
+  function formatRelative(targetMs, nowMs, lang = 'en') {
+    const diffMin = Math.max(1, Math.round((targetMs - nowMs) / 60000));
+    const isZh = lang === 'zh-TW';
+    if (diffMin < 60) return isZh ? `${diffMin} 分鐘後` : `in ${diffMin}m`;
+    const diffH = Math.floor(diffMin / 60);
+    const remM = diffMin % 60;
+    if (diffH < 24) {
+      if (remM === 0) return isZh ? `${diffH} 小時後` : `in ${diffH}h`;
+      return isZh ? `${diffH} 小時 ${remM} 分後` : `in ${diffH}h ${remM}m`;
+    }
+    const diffD = Math.floor(diffH / 24);
+    const remH = diffH % 24;
+    if (diffD < 365) {
+      if (remH === 0) return isZh ? `${diffD} 天後` : `in ${diffD}d`;
+      return isZh ? `${diffD} 天 ${remH} 小時後` : `in ${diffD}d ${remH}h`;
+    }
+    const yrs = (diffD / 365.25).toFixed(1);
+    return isZh ? `約 ${yrs} 年後` : `in ~${yrs}y`;
+  }
+
+  function buildFieldToken(fieldKey, state) {
+    const meta = FIELDS.find(f => f.key === fieldKey);
+    if (!meta || !state) return '*';
+    if (state.mode === 'every') return '*';
+    if (state.mode === 'step') {
+      const s = Math.max(1, Math.min(meta.max - meta.min + 1, Math.round(Number(state.step) || 1)));
+      if (s === 1 && (state.start === undefined || Number(state.start) === meta.min)) return '*';
+      const st = state.start !== undefined && Number(state.start) > meta.min && Number(state.start) <= meta.max
+        ? Number(state.start)
+        : null;
+      return st !== null ? `${st}/${s}` : `*/${s}`;
+    }
+    if (state.mode === 'range') {
+      let a = Number(state.rangeStart);
+      let b = Number(state.rangeEnd);
+      if (!Number.isInteger(a)) a = meta.min;
+      if (!Number.isInteger(b)) b = meta.max;
+      a = Math.max(meta.min, Math.min(meta.max, a));
+      b = Math.max(meta.min, Math.min(meta.max, b));
+      if (a > b) { const t = a; a = b; b = t; }
+      if (a === meta.min && b === meta.max) return '*';
+      return a === b ? String(a) : `${a}-${b}`;
+    }
+    if (state.mode === 'specific') {
+      const uniq = [...new Set((state.values || []).map(Number).filter(n => Number.isInteger(n) && n >= meta.min && n <= meta.max))].sort((a, b) => a - b);
+      if (!uniq.length || uniq.length === meta.max - meta.min + 1) return '*';
+      return compactList(uniq);
+    }
+    return '*';
+  }
+
+  const api = {
+    FIELDS,
+    ALIASES,
+    COMMON_TIMEZONES,
+    PRESETS,
+    MONTH_NAMES,
+    DOW_NAMES,
+    DOW_LABELS_EN,
+    DOW_LABELS_ZH,
+    MONTH_LABELS_EN,
+    MONTH_LABELS_ZH,
+    isValidTimeZone,
+    getBrowserTimeZone,
+    parseCron,
+    getNextRuns,
+    estimateCadence,
+    inspectFieldState,
+    buildFieldToken,
+    compactList,
+    describeCron,
+    formatRun,
+    formatRelative
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  if (typeof globalThis !== 'undefined') globalThis.CronCraft = api;
+})();
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const STORAGE_LANG = 'cron-craft.language';
+const STORAGE_STATE = 'cron-craft.state';
+const DEFAULT_EXPR = '0 9 * * 1-5';
+const STEP_PRESETS = {
+  minute: [2, 5, 10, 15, 20, 30],
+  hour: [2, 3, 4, 6, 8, 12],
+  dom: [2, 3, 5, 7, 10, 15],
+  month: [2, 3, 4, 6],
+  dow: [2, 3]
+};
+
+const browserTz = CronCraft.getBrowserTimeZone();
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const cronInput = el('cronInput');
+const tzSelect = el('tzSelect');
+
+let toastTimer = 0;
+function showToast(message, durationMs = 1900) {
+  if (!toast) return;
+  clearTimeout(toastTimer);
+  toast.textContent = String(message ?? '');
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show');
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }, durationMs);
+}
+
+let langChoice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { langChoice ||= matchLanguage(localStorage.getItem('archive:cron-craft:v002:' + STORAGE_LANG)); } catch {}
+
+function currentLang() {
+  return langChoice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function tdict() {
+  return messages[currentLang()] || messages.en;
+}
+
+// App state
+const state = {
+  expr: DEFAULT_EXPR,
+  activeField: 'minute',
+  tz: browserTz,
+  previousExpr: null
+};
+
+// Restore saved state defensively
+try {
+  const savedRaw = localStorage.getItem('archive:cron-craft:v002:' + STORAGE_STATE);
+  if (savedRaw) {
+    const saved = JSON.parse(savedRaw);
+    if (saved && typeof saved.expr === 'string' && saved.expr.length <= 160) {
+      const check = CronCraft.parseCron(saved.expr);
+      if (check.ok) state.expr = saved.expr.trim();
+    }
+    if (saved && typeof saved.tz === 'string' && CronCraft.isValidTimeZone(saved.tz)) {
+      state.tz = saved.tz;
+    }
+  }
+} catch {}
+
+// Apply validated URL query params (?expr=...&tz=...)
+try {
+  const params = new URLSearchParams(location.search);
+  const urlExpr = params.get('expr');
+  if (urlExpr && urlExpr.length <= 160) {
+    const check = CronCraft.parseCron(urlExpr);
+    if (check.ok) state.expr = urlExpr.trim();
+  }
+  const urlTz = params.get('tz');
+  if (urlTz && CronCraft.isValidTimeZone(urlTz)) {
+    state.tz = urlTz;
+  }
+} catch {}
+
+function saveState() {
+  try {
+    localStorage.setItem('archive:cron-craft:v002:' + STORAGE_STATE, JSON.stringify({ expr: state.expr, tz: state.tz }));
+  } catch {}
+}
+
+function canReloadForUpdate() {
+  return state.expr === DEFAULT_EXPR;
+}
+
+// Populate language selector
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) {
+  language.add(new Option(text.name, code));
+}
+
+// Populate timezone selector
+function populateTimeZones() {
+  const t = tdict();
+  const prev = state.tz;
+  tzSelect.replaceChildren();
+  const seen = new Set();
+  const localOpt = new Option(`${t.localTz} (${browserTz})`, browserTz);
+  tzSelect.add(localOpt);
+  seen.add(browserTz);
+  for (const tz of CronCraft.COMMON_TIMEZONES) {
+    if (seen.has(tz)) continue;
+    tzSelect.add(new Option(tz, tz));
+    seen.add(tz);
+  }
+  if (!seen.has(prev) && CronCraft.isValidTimeZone(prev)) {
+    tzSelect.add(new Option(prev, prev));
+  }
+  tzSelect.value = CronCraft.isValidTimeZone(prev) ? prev : browserTz;
+}
+
+function fieldLabel(key) {
+  const t = tdict();
+  const map = {
+    minute: t.fieldMinute,
+    hour: t.fieldHour,
+    dom: t.fieldDom,
+    month: t.fieldMonth,
+    dow: t.fieldDow
+  };
+  return map[key] || key;
+}
+
+function valueOptionLabel(fieldKey, val) {
+  const lang = currentLang();
+  if (fieldKey === 'month') {
+    const name = lang === 'zh-TW' ? CronCraft.MONTH_LABELS_ZH[val] : CronCraft.MONTH_LABELS_EN[val].slice(0, 3);
+    return `${val} (${name})`;
+  }
+  if (fieldKey === 'dow') {
+    const name = lang === 'zh-TW' ? CronCraft.DOW_LABELS_ZH[val] : CronCraft.DOW_LABELS_EN[val].slice(0, 3);
+    return `${val} (${name})`;
+  }
+  if (fieldKey === 'minute' || fieldKey === 'hour') return String(val).padStart(2, '0');
+  return String(val);
+}
+
+function translate() {
+  const code = currentLang();
+  const t = messages[code] || messages.en;
+  document.documentElement.lang = code;
+  document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+  document.title = t.appTitle;
+  el('appTitle').textContent = t.appTitle;
+  el('version').textContent = RELEASE + ' · Beta by TaiOne';
+  language.options[0].textContent = t.auto;
+  language.value = langChoice || 'auto';
+  for (const id of ['language', 'help', 'close']) {
+    el(id).setAttribute('aria-label', t[id]);
+  }
+  el('shareBtn').setAttribute('aria-label', t.share);
+  el('copyRunsBtn').setAttribute('aria-label', t.copyRuns);
+  el('tzSelect').setAttribute('aria-label', t.timezone);
+  el('cronInput').setAttribute('aria-label', t.exprLabel);
+  el('stepDec').setAttribute('aria-label', t.stepDec);
+  el('stepInc').setAttribute('aria-label', t.stepInc);
+  el('fieldTabs').setAttribute('aria-label', t.fieldTabsLabel);
+  el('modePills').setAttribute('aria-label', t.modeLabel);
+  el('presets').setAttribute('aria-label', t.presetsLabel);
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (t[key] !== undefined) node.textContent = t[key];
+  }
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'cron-craft', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  populateTimeZones();
+  renderAll();
+}
+
+function formatError(parsed) {
+  const t = tdict();
+  const f = parsed.field ? fieldLabel(parsed.field) : '';
+  switch (parsed.error) {
+    case 'empty': return t.errEmpty;
+    case 'sixFields': return t.errSixFields;
+    case 'sevenFields': return t.errSevenFields;
+    case 'fieldCount': return t.errFieldCount.replace('{n}', String(parsed.count));
+    case 'unknownAlias': return t.errUnknownAlias.replace('{v}', parsed.detail || '');
+    case 'invertedRange': return t.errInvertedRange.replace('{f}', f).replace('{v}', parsed.detail || '');
+    case 'step': return t.errStep.replace('{f}', f).replace('{v}', parsed.detail || '');
+    case 'range':
+    case 'value':
+    case 'syntax':
+      return t.errFieldSyntax.replace('{f}', f).replace('{v}', parsed.detail || '');
+    default: return t.errGeneric;
+  }
+}
+
+function formatWarning(w) {
+  const t = tdict();
+  switch (w.code) {
+    case 'everyMinute':
+      return { level: 'warn', text: t.warnEveryMinute };
+    case 'highFreq':
+      return { level: 'warn', text: t.warnHighFreq.replace('{n}', String(w.perDay)) };
+    case 'domDowOr':
+      return { level: 'warn', text: t.warnDomDowOr };
+    case 'impossibleDate':
+      return { level: 'error', text: t.warnImpossibleDate };
+    case 'leapDayOnly':
+      return { level: 'info', text: t.warnLeapDay };
+    case 'sundaySeven':
+      return { level: 'info', text: t.warnSundaySeven };
+    case 'stepOne':
+      return { level: 'info', text: t.warnStepOne };
+    case 'aliasExpanded':
+      return { level: 'info', text: t.warnAliasExpanded.replace('{v}', w.detail || '') };
+    default:
+      return null;
+  }
+}
+
+function formatCadence(cadence, parsed) {
+  const t = tdict();
+  if (!parsed?.ok) return { text: '—', risk: false };
+  if (!cadence) return { text: t.cadenceNone, risk: false };
+  const d = cadence.perDay;
+  if (d >= 288) {
+    return { text: t.cadencePerDay.replace('{n}', Math.round(d).toLocaleString()), risk: true };
+  }
+  if (d >= 1.5) {
+    return { text: t.cadencePerDay.replace('{n}', d >= 10 ? Math.round(d) : d.toFixed(1)), risk: false };
+  }
+  const m = cadence.perMonth;
+  if (m >= 0.95) {
+    return { text: t.cadencePerMonth.replace('{n}', m >= 10 ? Math.round(m) : m.toFixed(1)), risk: false };
+  }
+  const y = m * 12;
+  return { text: t.cadencePerYear.replace('{n}', y >= 10 ? Math.round(y) : y.toFixed(1)), risk: false };
+}
+
+function renderFieldTabs(tokens) {
+  const container = el('fieldTabs');
+  container.replaceChildren();
+  CronCraft.FIELDS.forEach((meta, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'field-tab';
+    btn.setAttribute('role', 'tab');
+    btn.setAttribute('aria-selected', meta.key === state.activeField ? 'true' : 'false');
+    const tok = document.createElement('span');
+    tok.className = 'tok';
+    tok.dir = 'ltr';
+    tok.textContent = tokens[idx] || '?';
+    const lbl = document.createElement('span');
+    lbl.className = 'lbl';
+    lbl.textContent = fieldLabel(meta.key);
+    btn.append(tok, lbl);
+    btn.onclick = () => {
+      state.activeField = meta.key;
+      renderAll();
+    };
+    container.append(btn);
+  });
+}
+
+function renderPresets(normalized) {
+  const t = tdict();
+  const container = el('presets');
+  container.replaceChildren();
+  for (const preset of CronCraft.PRESETS) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'preset-btn' + (normalized === preset.expr ? ' is-active' : '');
+    btn.textContent = t['preset_' + preset.id] || preset.expr;
+    btn.onclick = () => {
+      setExpression(preset.expr, true);
+    };
+    container.append(btn);
+  }
+}
+
+function renderBuilder(parsed) {
+  const t = tdict();
+  const meta = CronCraft.FIELDS.find(f => f.key === state.activeField) || CronCraft.FIELDS[0];
+  const fieldIdx = CronCraft.FIELDS.indexOf(meta);
+  const rawToken = parsed.ok ? parsed.tokens[fieldIdx] : (state.expr.trim().split(/\s+/)[fieldIdx] || '*');
+  const fState = CronCraft.inspectFieldState(rawToken, meta.key);
+
+  el('activeFieldMeta').textContent = `${meta.min}–${meta.max}`;
+
+  // Mode pills
+  const modes = [
+    { id: 'every', label: t.modeEvery },
+    { id: 'step', label: t.modeStep },
+    { id: 'range', label: t.modeRange },
+    { id: 'specific', label: t.modeSpecific }
+  ];
+  if (fState.mode === 'custom') {
+    modes.push({ id: 'custom', label: t.modeCustom });
+  }
+  const pillsEl = el('modePills');
+  pillsEl.replaceChildren();
+  for (const m of modes) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'mode-pill';
+    btn.setAttribute('role', 'radio');
+    btn.setAttribute('aria-checked', fState.mode === m.id ? 'true' : 'false');
+    btn.textContent = m.label;
+    btn.onclick = () => {
+      if (m.id === 'custom') return;
+      let nextToken = '*';
+      if (m.id === 'every') nextToken = '*';
+      else if (m.id === 'step') nextToken = CronCraft.buildFieldToken(meta.key, { mode: 'step', step: STEP_PRESETS[meta.key][1] || 2, start: meta.min });
+      else if (m.id === 'range') {
+        const defaultTo = meta.key === 'dow' ? 5 : (meta.key === 'hour' ? 17 : Math.min(meta.max, meta.min + 4));
+        const defaultFrom = meta.key === 'dow' ? 1 : (meta.key === 'hour' ? 9 : meta.min);
+        nextToken = CronCraft.buildFieldToken(meta.key, { mode: 'range', rangeStart: defaultFrom, rangeEnd: defaultTo });
+      } else if (m.id === 'specific') {
+        const initial = fState.values.length ? fState.values : (parsed.ok ? parsed.fields[meta.key].values : [meta.min]);
+        const safeVals = initial.length && initial.length < (meta.max - meta.min + 1) ? initial : [meta.min];
+        nextToken = CronCraft.buildFieldToken(meta.key, { mode: 'specific', values: safeVals });
+      }
+      updateFieldToken(fieldIdx, nextToken);
+    };
+    pillsEl.append(btn);
+  }
+
+  // Show/hide panels
+  el('panelEvery').hidden = fState.mode !== 'every';
+  el('panelStep').hidden = fState.mode !== 'step';
+  el('panelRange').hidden = fState.mode !== 'range';
+  el('panelSpecific').hidden = fState.mode !== 'specific';
+  el('panelCustom').hidden = fState.mode !== 'custom';
+
+  if (fState.mode === 'every') {
+    el('everyHint').textContent = t.everyHint.replace('{f}', fieldLabel(meta.key));
+  }
+
+  if (fState.mode === 'step') {
+    const stepInput = el('stepValue');
+    stepInput.min = '1';
+    stepInput.max = String(meta.max - meta.min + 1);
+    stepInput.value = String(fState.step);
+    const startSel = el('stepStart');
+    startSel.replaceChildren();
+    for (let v = meta.min; v <= meta.max; v++) {
+      startSel.add(new Option(valueOptionLabel(meta.key, v), String(v)));
+    }
+    startSel.value = String(fState.start);
+
+    const chips = el('stepPresets');
+    chips.replaceChildren();
+    for (const presetStep of STEP_PRESETS[meta.key] || []) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip-btn' + (fState.step === presetStep ? ' is-active' : '');
+      b.textContent = `*/${presetStep}`;
+      b.onclick = () => {
+        updateFieldToken(fieldIdx, CronCraft.buildFieldToken(meta.key, {
+          mode: 'step',
+          step: presetStep,
+          start: Number(startSel.value)
+        }));
+      };
+      chips.append(b);
+    }
+  }
+
+  if (fState.mode === 'range') {
+    const fromSel = el('rangeFrom');
+    const toSel = el('rangeTo');
+    fromSel.replaceChildren();
+    toSel.replaceChildren();
+    for (let v = meta.min; v <= meta.max; v++) {
+      fromSel.add(new Option(valueOptionLabel(meta.key, v), String(v)));
+      toSel.add(new Option(valueOptionLabel(meta.key, v), String(v)));
+    }
+    fromSel.value = String(fState.rangeStart);
+    toSel.value = String(fState.rangeEnd);
+  }
+
+  if (fState.mode === 'specific') {
+    const selectedSet = new Set(fState.values);
+    el('specificHint').textContent = t.specificHint.replace('{n}', String(selectedSet.size));
+    const grid = el('valueGrid');
+    grid.replaceChildren();
+    grid.className = 'value-grid' + ((meta.key === 'dow' || meta.key === 'month') ? ' is-wide' : '');
+    const lang = currentLang();
+    for (let v = meta.min; v <= meta.max; v++) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const isSelected = selectedSet.has(v);
+      btn.className = 'val-btn' + (isSelected ? ' is-selected' : '');
+      btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+      if (meta.key === 'dow') {
+        btn.textContent = lang === 'zh-TW' ? CronCraft.DOW_LABELS_ZH[v] : CronCraft.DOW_LABELS_EN[v].slice(0, 3);
+      } else if (meta.key === 'month') {
+        btn.textContent = lang === 'zh-TW' ? CronCraft.MONTH_LABELS_ZH[v] : `${v} ${CronCraft.MONTH_LABELS_EN[v].slice(0, 3)}`;
+      } else if (meta.key === 'minute' || meta.key === 'hour') {
+        btn.textContent = String(v).padStart(2, '0');
+      } else {
+        btn.textContent = String(v);
+      }
+      btn.onclick = () => {
+        const nextSet = new Set(selectedSet);
+        if (nextSet.has(v)) nextSet.delete(v);
+        else nextSet.add(v);
+        if (nextSet.size === 0 || nextSet.size === meta.max - meta.min + 1) {
+          updateFieldToken(fieldIdx, '*');
+        } else {
+          updateFieldToken(fieldIdx, CronCraft.buildFieldToken(meta.key, { mode: 'specific', values: [...nextSet] }));
+        }
+      };
+      grid.append(btn);
+    }
+  }
+}
+
+let lastRunsText = '';
+
+function renderAll() {
+  const t = tdict();
+  const lang = currentLang();
+  const parsed = CronCraft.parseCron(state.expr);
+  if (cronInput.value !== state.expr && document.activeElement !== cronInput) {
+    cronInput.value = state.expr;
+  }
+
+  cronInput.classList.toggle('is-invalid', !parsed.ok);
+  const tokens = parsed.ok ? parsed.tokens : state.expr.trim().split(/\s+/);
+  renderFieldTabs(tokens);
+  renderPresets(parsed.ok ? parsed.expression : '');
+
+  const humanEl = el('humanText');
+  const bannerEl = el('statusBanner');
+  bannerEl.replaceChildren();
+  const alerts = [];
+
+  if (!parsed.ok) {
+    humanEl.classList.add('is-invalid');
+    humanEl.textContent = formatError(parsed);
+    el('cadenceBadge').textContent = '—';
+    el('cadenceBadge').classList.remove('is-risk');
+    el('runsList').replaceChildren();
+    el('runsEmpty').hidden = false;
+    el('runsEmpty').textContent = t.runsInvalid;
+    lastRunsText = '';
+    el('copyRunsBtn').disabled = true;
+  } else {
+    humanEl.classList.remove('is-invalid');
+    const descLang = lang === 'zh-TW' ? 'zh-TW' : 'en';
+    humanEl.textContent = CronCraft.describeCron(parsed, descLang);
+    const nowMs = Date.now();
+    const { runs, impossible } = CronCraft.getNextRuns(parsed, 10, state.tz, nowMs);
+    const cadence = CronCraft.estimateCadence(runs, parsed);
+    const badge = formatCadence(cadence, parsed);
+    const badgeEl = el('cadenceBadge');
+    badgeEl.textContent = badge.text;
+    badgeEl.classList.toggle('is-risk', badge.risk);
+
+    for (const w of parsed.warnings) {
+      const a = formatWarning(w);
+      if (a) alerts.push(a);
+    }
+
+    const listEl = el('runsList');
+    listEl.replaceChildren();
+    if (!runs.length) {
+      el('runsEmpty').hidden = false;
+      el('runsEmpty').textContent = impossible ? t.runsImpossible : t.runsEmpty;
+      lastRunsText = '';
+      el('copyRunsBtn').disabled = true;
+    } else {
+      el('runsEmpty').hidden = true;
+      const copyLines = [`${parsed.expression} (${state.tz})`, humanEl.textContent, ''];
+      runs.forEach((run, i) => {
+        const formatted = CronCraft.formatRun(run, state.tz, descLang);
+        const rel = CronCraft.formatRelative(run.utcMs, nowMs, descLang);
+        copyLines.push(`${String(i + 1).padStart(2, '0')}. ${formatted.full}`);
+        const li = document.createElement('li');
+        li.className = 'run-item';
+
+        const idxSpan = document.createElement('span');
+        idxSpan.className = 'run-idx';
+        idxSpan.dir = 'ltr';
+        idxSpan.textContent = String(i + 1).padStart(2, '0');
+
+        const mainDiv = document.createElement('div');
+        mainDiv.className = 'run-main';
+        mainDiv.dir = 'ltr';
+        const timeSpan = document.createElement('span');
+        timeSpan.className = 'run-time';
+        timeSpan.textContent = `${formatted.dateStr} (${formatted.dowLabel}) ${formatted.timeStr}`;
+        mainDiv.append(timeSpan);
+        if (state.tz !== 'UTC') {
+          const utcSpan = document.createElement('span');
+          utcSpan.className = 'run-utc';
+          utcSpan.textContent = formatted.utcStr;
+          mainDiv.append(utcSpan);
+        }
+
+        const relSpan = document.createElement('span');
+        relSpan.className = 'run-rel';
+        relSpan.textContent = rel;
+
+        li.append(idxSpan, mainDiv, relSpan);
+        listEl.append(li);
+      });
+      lastRunsText = copyLines.join('\n');
+      el('copyRunsBtn').disabled = false;
+    }
+  }
+
+  if (alerts.length) {
+    bannerEl.hidden = false;
+    for (const a of alerts) {
+      const div = document.createElement('div');
+      div.className = `alert-item is-${a.level}`;
+      const dot = document.createElement('span');
+      dot.className = 'alert-dot';
+      dot.setAttribute('aria-hidden', 'true');
+      const txt = document.createElement('span');
+      txt.textContent = a.text;
+      div.append(dot, txt);
+      bannerEl.append(div);
+    }
+  } else {
+    bannerEl.hidden = true;
+  }
+
+  renderBuilder(parsed);
+}
+
+function setExpression(nextExpr, updateInput = true) {
+  state.expr = nextExpr;
+  if (updateInput) cronInput.value = nextExpr;
+  const check = CronCraft.parseCron(nextExpr);
+  if (check.ok) saveState();
+  renderAll();
+}
+
+function updateFieldToken(fieldIdx, nextToken) {
+  const parsed = CronCraft.parseCron(state.expr);
+  const tokens = parsed.ok ? [...parsed.tokens] : DEFAULT_EXPR.split(' ');
+  tokens[fieldIdx] = nextToken;
+  setExpression(tokens.join(' '), true);
+}
+
+async function copyText(text, successMsg) {
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(text);
+      showToast(successMsg);
+      return true;
+    }
+  } catch {}
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.append(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    if (ok) {
+      showToast(successMsg);
+      return true;
+    }
+  } catch {}
+  showToast(tdict().copyFailed);
+  return false;
+}
+
+// Event bindings
+cronInput.addEventListener('input', () => {
+  state.expr = cronInput.value;
+  const check = CronCraft.parseCron(state.expr);
+  if (check.ok) saveState();
+  renderAll();
+});
+
+cronInput.addEventListener('blur', () => {
+  const check = CronCraft.parseCron(state.expr);
+  if (check.ok && check.aliasUsed) {
+    setExpression(check.expression, true);
+  }
+});
+
+el('copyBtn').onclick = () => {
+  const parsed = CronCraft.parseCron(state.expr);
+  const val = parsed.ok ? parsed.expression : state.expr.trim();
+  if (!val) return;
+  copyText(val, tdict().copiedExpr);
+};
+
+el('copyRunsBtn').onclick = () => {
+  if (!lastRunsText) return;
+  copyText(lastRunsText, tdict().copiedRuns);
+};
+
+el('shareBtn').onclick = async () => {
+  const t = tdict();
+  const parsed = CronCraft.parseCron(state.expr);
+  const expr = parsed.ok ? parsed.expression : state.expr.trim();
+  const shareUrl = location.protocol === 'file:'
+    ? `${expr} (${state.tz})`
+    : (() => {
+        const u = new URL(location.href);
+        u.search = '';
+        u.hash = '';
+        u.searchParams.set('expr', expr);
+        u.searchParams.set('tz', state.tz);
+        return u.toString();
+      })();
+  if (navigator.share && location.protocol !== 'file:') {
+    try {
+      await navigator.share({ title: t.appTitle, text: `${expr} (${state.tz})`, url: shareUrl });
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+  copyText(shareUrl, t.copiedShare);
+};
+
+el('resetBtn').onclick = () => {
+  if (state.expr === DEFAULT_EXPR && state.tz === browserTz) {
+    showToast(tdict().alreadyDefault);
+    return;
+  }
+  state.tz = browserTz;
+  tzSelect.value = browserTz;
+  setExpression(DEFAULT_EXPR, true);
+  showToast(tdict().resetDone);
+};
+
+tzSelect.onchange = () => {
+  if (!CronCraft.isValidTimeZone(tzSelect.value)) return;
+  state.tz = tzSelect.value;
+  saveState();
+  renderAll();
+};
+
+el('stepDec').onclick = () => {
+  const meta = CronCraft.FIELDS.find(f => f.key === state.activeField) || CronCraft.FIELDS[0];
+  const idx = CronCraft.FIELDS.indexOf(meta);
+  const cur = Number(el('stepValue').value) || 1;
+  const next = Math.max(1, cur - 1);
+  updateFieldToken(idx, CronCraft.buildFieldToken(meta.key, { mode: 'step', step: next, start: Number(el('stepStart').value) }));
+};
+
+el('stepInc').onclick = () => {
+  const meta = CronCraft.FIELDS.find(f => f.key === state.activeField) || CronCraft.FIELDS[0];
+  const idx = CronCraft.FIELDS.indexOf(meta);
+  const maxStep = meta.max - meta.min + 1;
+  const cur = Number(el('stepValue').value) || 1;
+  const next = Math.min(maxStep, cur + 1);
+  updateFieldToken(idx, CronCraft.buildFieldToken(meta.key, { mode: 'step', step: next, start: Number(el('stepStart').value) }));
+};
+
+el('stepValue').addEventListener('change', () => {
+  const meta = CronCraft.FIELDS.find(f => f.key === state.activeField) || CronCraft.FIELDS[0];
+  const idx = CronCraft.FIELDS.indexOf(meta);
+  updateFieldToken(idx, CronCraft.buildFieldToken(meta.key, { mode: 'step', step: Number(el('stepValue').value) || 1, start: Number(el('stepStart').value) }));
+});
+
+el('stepStart').addEventListener('change', () => {
+  const meta = CronCraft.FIELDS.find(f => f.key === state.activeField) || CronCraft.FIELDS[0];
+  const idx = CronCraft.FIELDS.indexOf(meta);
+  updateFieldToken(idx, CronCraft.buildFieldToken(meta.key, { mode: 'step', step: Number(el('stepValue').value) || 1, start: Number(el('stepStart').value) }));
+});
+
+el('rangeFrom').addEventListener('change', () => {
+  const meta = CronCraft.FIELDS.find(f => f.key === state.activeField) || CronCraft.FIELDS[0];
+  const idx = CronCraft.FIELDS.indexOf(meta);
+  updateFieldToken(idx, CronCraft.buildFieldToken(meta.key, { mode: 'range', rangeStart: Number(el('rangeFrom').value), rangeEnd: Number(el('rangeTo').value) }));
+});
+
+el('rangeTo').addEventListener('change', () => {
+  const meta = CronCraft.FIELDS.find(f => f.key === state.activeField) || CronCraft.FIELDS[0];
+  const idx = CronCraft.FIELDS.indexOf(meta);
+  updateFieldToken(idx, CronCraft.buildFieldToken(meta.key, { mode: 'range', rangeStart: Number(el('rangeFrom').value), rangeEnd: Number(el('rangeTo').value) }));
+});
+
+el('clearFieldBtn').onclick = () => {
+  const meta = CronCraft.FIELDS.find(f => f.key === state.activeField) || CronCraft.FIELDS[0];
+  const idx = CronCraft.FIELDS.indexOf(meta);
+  updateFieldToken(idx, '*');
+};
+
+el('simplifyBtn').onclick = () => {
+  const meta = CronCraft.FIELDS.find(f => f.key === state.activeField) || CronCraft.FIELDS[0];
+  const idx = CronCraft.FIELDS.indexOf(meta);
+  const parsed = CronCraft.parseCron(state.expr);
+  const vals = parsed.ok ? parsed.fields[meta.key].values : [meta.min];
+  updateFieldToken(idx, CronCraft.buildFieldToken(meta.key, { mode: 'specific', values: vals }));
+};
+
+language.onchange = () => {
+  langChoice = matchLanguage(language.value);
+  try {
+    if (langChoice) localStorage.setItem('archive:cron-craft:v002:' + STORAGE_LANG, langChoice);
+    else localStorage.removeItem('archive:cron-craft:v002:' + STORAGE_LANG);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => {
+  if (!langChoice) translate();
+});
+
+el('help').onclick = () => dialog.showModal();
+
+translate();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'cron-craft-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>
